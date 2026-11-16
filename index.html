@@ -31,18 +31,18 @@ th[data-c]{cursor:pointer;user-select:none}th[data-c]:hover{background:#eef2f6}t
 </style>
 </head>
 <body>
-<header><h1>Diagnóstico de Itens</h1><p>Cada item aparece em uma única análise, seguindo a hierarquia: Prejuízo → Margem → Preço/Giro → Baixo giro → Oportunidade.</p><p style="margin-top:6px;font-size:11px;color:#94a3b8">Versão de 10/11/2026 · resultado de reajuste e campanha</p></header>
+<header><h1>Diagnóstico de Itens</h1><p>Cada item aparece em uma única análise, seguindo a hierarquia: Prejuízo → Margem → Preço/Giro → Baixo giro → Oportunidade.</p><p style="margin-top:6px;font-size:11px;color:#94a3b8">Versão de 12/11/2026 · várias lojas</p></header>
 <main>
 <div class="card">
   <div class="controls">
-    <div class="mode" style="width:100%"><span><label><input type="radio" name="mode" value="1" checked> Modo 1: Análise diária (1 arquivo)</label><span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Análise diária: carrega 1 arquivo e mostra os diagnósticos só daquele dia. Use para olhar o resultado de um dia isolado.">i</span></span><span><label><input type="radio" name="mode" value="2"> Modo 2: Período / comparativo (vários arquivos)</label><span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Período / comparativo: carrega vários arquivos de uma vez (um por dia) e junta tudo numa base única. Libera gráfico por dia, matriz por dia, comparação entre blocos de dias (A vs B) e filtros de comportamento. Use para acompanhar a evolução ou comparar dias.">i</span></span></div><div class="field"><label>Arquivo(s) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Aceita .xlsx, .xls, .ods e .csv (lê a primeira aba). Precisa das colunas Qtde, Valor e CMV; opcionais: Código, Descrição, Grupo, Nome Últ. (fornecedor), Lucro, CMV Oferta, Valor Lucro Oferta e Núm. Clientes. Se existir a coluna Ct Empresa, ela passa a ser o custo (lucro e margem são recalculados com ela). Modo 1: apenas 1 arquivo. Modo 2: vários de uma vez (Ctrl ou Shift); o dia é lido do nome (ex.: 01.10.ods) e pode ser corrigido depois.">i</span></label><input id="file" type="file" accept=".xlsx,.xls,.ods,.csv"></div>
+    <div class="mode" style="width:100%"><span><label><input type="radio" name="mode" value="1" checked> Modo 1: Análise diária (1 arquivo)</label><span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Análise diária: carrega 1 arquivo e mostra os diagnósticos só daquele dia. Use para olhar o resultado de um dia isolado.">i</span></span><span><label><input type="radio" name="mode" value="2"> Modo 2: Período / comparativo (vários arquivos)</label><span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Período / comparativo: carrega vários arquivos de uma vez (um por dia) e junta tudo numa base única. Libera gráfico por dia, matriz por dia, comparação entre blocos de dias (A vs B) e filtros de comportamento. Use para acompanhar a evolução ou comparar dias.">i</span></span></div><div class="field"><label>Loja dos arquivos <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Nome da loja a que pertencem os arquivos escolhidos. Se o nome do arquivo tiver o nome de uma loja (ex.: Barra 13.10.ods), ele é usado. Para ver as duas lojas juntas: carregue a primeira com Analisar, depois escolha os arquivos da outra, mude a loja e clique em Adicionar ao carregado.">i</span></label><input id="loadStore" list="storeList" value="Cavaleiro" style="width:150px"><datalist id="storeList"></datalist></div><div class="field"><label>Arquivo(s) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Aceita .xlsx, .xls, .ods e .csv (lê a primeira aba). Precisa das colunas Qtde, Valor e CMV; opcionais: Código, Descrição, Grupo, Nome Últ. (fornecedor), Lucro, CMV Oferta, Valor Lucro Oferta e Núm. Clientes. Se existir a coluna Ct Empresa, ela passa a ser o custo (lucro e margem são recalculados com ela). Modo 1: apenas 1 arquivo. Modo 2: vários de uma vez (Ctrl ou Shift); o dia é lido do nome (ex.: 01.10.ods) e pode ser corrigido depois.">i</span></label><input id="file" type="file" accept=".xlsx,.xls,.ods,.csv"></div>
     <div class="field"><label>Margem mínima (%) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Sua meta de margem. Item abaixo dela tem 'margem ruim' (aba 2) e o Preço p/ margem alvo é calculado para atingir esse valor. Também define o reajuste necessário no cálculo do potencial.">i</span></label><input id="targetMargin" type="number" value="6" step=".1"></div>
     <div class="field"><label>Margem crítica (%) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Ponto de alerta visual: margem abaixo dele aparece em laranja na coluna Margem (margem negativa fica vermelha). Não muda a aba em que o item aparece.">i</span></label><input id="criticalMargin" type="number" value="3" step=".1"></div>
     <div class="field"><label>Vende: % da mediana (qtde ou fat.) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Percentual da mediana que o item precisa atingir, em quantidade OU faturamento, para contar como 'vende' na aba 2. 100 = pelo menos a mediana. Valor maior = lista mais restrita.">i</span></label><input id="minVol" type="number" value="100" step="5"></div>
     <div class="field"><label>Alto giro: x a mediana <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Quantas vezes a mediana de quantidade o item precisa vender para ser 'alto giro' (aba 3). 2 = o dobro da mediana. Também exige muitos clientes (1,5x a mediana) e margem dentro da meta.">i</span></label><input id="highMult" type="number" value="2" step=".5"></div>
     <div class="field"><label>Baixo giro: % da mediana <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Item que vendeu menos que esse percentual da mediana de quantidade é 'baixo giro' (aba 4), qualquer que seja a margem. 50 = menos da metade da mediana.">i</span></label><input id="lowQty" type="number" value="50" step="5"></div>
     <div class="field"><label>Reajuste máx. simulado (%) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Teto de aumento de preço usado só para simular o Potencial R$ (faturamento × reajuste, mantendo a quantidade vendida). Não altera preços reais nem as abas.">i</span></label><input id="cap" type="number" value="5" step=".5"></div>
-    <div class="field"><label>Custo usado <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Preço de compra (Ct Empresa): o que pagamos ao fornecedor; margem = (venda − compra) ÷ venda, sem ICMS de saída nem custo operacional. Custo total do sistema (CMV): custo de compra já sem crédito de ICMS + custo de venda (débito de ICMS + custo operacional); é o mesmo lucro e % que o ERP mostra, então os prejuízos aparecem bem mais cedo.">i</span></label><select id="costMode"><option value="emp">Preço de compra (Ct Empresa)</option><option value="erp">Custo total do sistema (CMV)</option></select></div><button class="primary" id="loadBtn">Analisar</button>
+    <div class="field"><label>Custo usado <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Preço de compra (Ct Empresa): o que pagamos ao fornecedor; margem = (venda − compra) ÷ venda, sem ICMS de saída nem custo operacional. Custo total do sistema (CMV): custo de compra já sem crédito de ICMS + custo de venda (débito de ICMS + custo operacional); é o mesmo lucro e % que o ERP mostra, então os prejuízos aparecem bem mais cedo.">i</span></label><select id="costMode"><option value="emp">Preço de compra (Ct Empresa)</option><option value="erp">Custo total do sistema (CMV)</option></select></div><button class="primary" id="loadBtn">Analisar</button><button id="addBtn">Adicionar ao carregado</button>
   </div>
   <div id="status">Envie o relatório para começar.</div>
 </div>
@@ -52,11 +52,11 @@ th[data-c]{cursor:pointer;user-select:none}th[data-c]:hover{background:#eef2f6}t
  <div id="histLogin" class="controls" style="display:none"><div class="field"><label>E-mail</label><input id="hEmail" type="email" autocomplete="username"></div><div class="field"><label>Senha</label><input id="hPass" type="password" autocomplete="current-password"></div><button class="primary" id="hLogin">Entrar</button></div>
  <div id="histBox" style="display:none">
   <div class="controls" style="margin-bottom:10px"><button class="primary" id="hLoad">Carregar selecionados</button><button id="hSave" style="display:none">Salvar arquivos carregados no histórico</button><button id="hDel" style="display:none">Excluir selecionados</button><button id="hRef">Atualizar lista</button><button id="hOut">Sair</button></div>
-  <div class="tablewrap" style="max-height:260px"><table><thead><tr><th class="l"><input type="checkbox" id="hAll" title="Marcar todos"></th><th class="l">Dia</th><th class="l">Arquivo</th><th class="l">Salvo em</th><th class="l">Por</th></tr></thead><tbody id="hBody"></tbody></table></div>
+  <div class="tablewrap" style="max-height:260px"><table><thead><tr><th class="l"><input type="checkbox" id="hAll" title="Marcar todos"></th><th class="l">Dia</th><th class="l">Loja</th><th class="l">Arquivo</th><th class="l">Salvo em</th><th class="l">Por</th></tr></thead><tbody id="hBody"></tbody></table></div>
  </div></div>
 
 <div class="card" id="baseCard"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center"><h3 style="margin:0">🗃️ Base de dados (DPTO e comprador)</h3><span class="note" id="bMsg">Nenhuma base carregada.</span></div>
- <div class="controls" style="margin-top:12px"><div class="field"><label>Arquivo da base <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Planilha com uma linha por item e as colunas Código (e, se tiver, Código de barras), DPTO (número de 3 dígitos, ex.: 102) e Nome do comprador. O cruzamento com o relatório é pelo código do item; se não achar, tenta pelo código de barras. A base fica guardada neste navegador e, se você for editor, pode salvar na nuvem para todos.">i</span></label><input id="bFile" type="file" accept=".xlsx,.xls,.ods,.csv"></div><button class="primary" id="bLoad">Carregar base</button><button id="bSave" style="display:none">Salvar base na nuvem</button><button id="bClear">Limpar base</button></div></div>
+ <div class="controls" style="margin-top:12px"><div class="field"><label>Loja da base</label><input id="bStore" list="storeList" value="Cavaleiro" style="width:150px"></div><div class="field"><label>Arquivo da base <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Planilha com uma linha por item e as colunas Código (e, se tiver, Código de barras), DPTO (número de 3 dígitos, ex.: 102) e Nome do comprador. O cruzamento com o relatório é pelo código do item; se não achar, tenta pelo código de barras. A base fica guardada neste navegador e, se você for editor, pode salvar na nuvem para todos.">i</span></label><input id="bFile" type="file" accept=".xlsx,.xls,.ods,.csv"></div><button class="primary" id="bLoad">Carregar base</button><button id="bSave" style="display:none">Salvar base na nuvem</button><button id="bClear">Limpar base</button></div></div>
 
 <div id="app" style="display:none">
 <div class="card" id="periodCard" style="display:none"><div class="fl" id="flist"></div>
@@ -65,6 +65,15 @@ th[data-c]{cursor:pointer;user-select:none}th[data-c]:hover{background:#eef2f6}t
 <div class="field"><label>Período B (comparação): de</label><input id="bFrom" type="date"></div><div class="field"><label>até</label><input id="bTo" type="date"></div>
 <button id="splitBtn">Dividir ao meio (A = 1ª metade, B = 2ª metade)</button></div>
 <p class="note">Os diagnósticos usam o Período A (por padrão, todos os dias carregados). O Período B é opcional e serve para comparar blocos de dias: as variações mostram a evolução de A para B (ex.: A = semana anterior, B = semana atual). Datas vêm do nome do arquivo (ex.: 2026-10-06 ou 06-10-2026); ajuste acima se estiverem erradas.</p><div id="cmp"></div></div>
+<div class="card" id="storeBar"><div class="controls"><div class="field"><label>Loja <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Escolha uma loja ou veja todas juntas (consolidado). Tudo abaixo é recalculado para a escolha: cards, abas, curva ABC, plano de preços, resumo e resultados.">i</span></label><select id="storeSel"></select></div><button id="cmpBtn" style="display:none">Comparar lojas</button><span class="note" id="storeNote"></span></div></div>
+<details class="card" id="cmpBox" style="display:none"><summary style="cursor:pointer;font-weight:700;font-size:16px">🏬 Comparar lojas</summary>
+ <div class="controls" style="margin-top:14px"><div class="field"><label>Comparar por</label><select id="cmpBy"><option value="depto">Departamento</option><option value="dpto">DPTO (grupo do sistema)</option><option value="comp">Comprador</option><option value="grp">Grupo (do relatório)</option></select></div>
+  <div class="field"><label>Itens: loja A</label><select id="cmpA"></select></div><div class="field"><label>loja B</label><select id="cmpB"></select></div>
+  <div class="field"><label>Venda mínima por loja <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Na lista de itens, só entram os que venderam pelo menos essa quantidade nas duas lojas no período.">i</span></label><input id="cmpMin" type="number" value="5" style="width:90px"></div></div>
+ <p class="note">Usa o período ou o dia escolhido acima e os filtros de departamento, DPTO e comprador. Lucro e margem seguem o campo "Custo usado".</p>
+ <div id="cmpKpi" style="margin-top:8px"></div>
+ <h4 style="margin:18px 0 6px">Por grupo</h4><div class="tablewrap" style="max-height:340px"><table><thead id="cgHead"></thead><tbody id="cgBody"></tbody></table></div>
+ <h4 style="margin:18px 0 6px">Itens com preço diferente entre as lojas</h4><p class="note" id="ciNote"></p><div class="tablewrap" style="max-height:420px"><table><thead id="ciHead"></thead><tbody id="ciBody"></tbody></table></div></details>
 <div class="card" id="baseFilters" style="display:none"><div class="controls"><div class="field"><label>Departamento</label><select id="fDepto"></select></div><div class="field"><label>DPTO (grupo do sistema)</label><select id="fDpto"></select></div><div class="field"><label>Comprador</label><select id="fComp"></select></div><span class="note" id="fNote"></span></div></div>
 <div class="kpis" id="kpis"></div>
 <details class="card" id="sumbox"><summary style="cursor:pointer;font-weight:700;font-size:16px">📝 Resumo para o gestor</summary>
@@ -237,7 +246,7 @@ function build(){
  rows.filter(r=>r.diag===5).sort((a,b)=>b.pot-a.pot).forEach((r,i)=>{r.act=i<10?'Prioridade alta':i<30?'Prioridade média':'Prioridade baixa';r.cls=i<10?'good':'warn'});
  $('app').style.display='block';
  abcCalc(rows,'rev');abcCalc(rows,'profit');abcCalc(rows,'qty');rows.forEach(r=>r.abc=r.abc_rev);
- renderKpis();renderTabs();render();renderMix();renderGrp();renderAbc();renderPlan();
+ renderKpis();renderTabs();render();renderMix();renderGrp();renderAbc();renderPlan();renderCmp();
  $('rules').innerHTML=
  '<p><b>1. Prejuízo:</b> lucro &lt; 0.</p>'+
  '<p><b>2. Margem ruim que vende:</b> margem &lt; '+pct(P('targetMargin'))+' e (qtde ou faturamento) ≥ '+pct(P('minVol'))+' da mediana.</p>'+
@@ -260,7 +269,7 @@ const AUTO={0:SORTS.pot,1:SORTS.profit,2:SORTS.pot,3:SORTS.qty,4:(a,b)=>a.qty-b.
 const STD_HEAD=`<tr>
   <th class="l">Código</th><th class="l">Descrição</th><th class="l">Grupo</th><th class="l">Fornecedor</th><th class="l">Departamento</th><th class="l">DPTO</th><th class="l">Comprador</th><th>Estoque</th><th>Cobertura (dias)</th><th>Curva</th><th>Qtde</th><th>Giro por dia</th><th>Var. giro</th><th>Faturamento</th><th>Lucro</th><th>Margem</th><th>Margem sistema</th><th>Clientes</th><th>Lucro oferta</th><th>Preço atual</th><th>Preço p/ margem alvo</th><th>Potencial R$</th><th class="l">Por que está aqui?</th><th class="l">Ação</th>
  </tr>`;
-const dm=d=>d.slice(8)+'/'+d.slice(5,7), inR=(d,f,t)=>(!f||d>=f)&&(!t||d<=t), alldays=()=>[...new Set(files.map(f=>f.date))].sort();
+const dm=d=>d.slice(8)+'/'+d.slice(5,7), inR=(d,f,t)=>(!f||d>=f)&&(!t||d<=t), alldays=()=>[...new Set(af().map(f=>f.date))].sort();
 const qs=r=>pdays.map(d=>(r.d[d]||{}).qty||0);
 const qfp=()=>({mode:$('qfMode').value,drop:Math.max(0,P('qfDrop')/100),min:P('qfMin')});
 const covDias=r=>r.estoque==null||!(r.qty>0)?null:(r.estoque<=0?0:r.estoque/(r.qty/Math.max(1,pdays.length)));
@@ -392,11 +401,11 @@ function bars(title,vals,labels,color,days){const sel=$('dayf').value;
 }
 function renderChart(){
  const c=$('chartCard');if(mode()!==2||!files.length){c.style.display='none';return}
- const ds=alldays(),m=ds.map(d=>{const l=files.filter(f=>f.date===d).flatMap(f=>f.rows).filter(passRaw);return{rev:l.reduce((a,r)=>a+r.rev,0),pr:l.reduce((a,r)=>a+r.profit,0),lo:-l.filter(r=>r.cmvOff>0&&r.profitOff<0).reduce((a,r)=>a+r.profitOff,0)}}),lb=ds.map(dm);
+ const ds=alldays(),m=ds.map(d=>{const l=af().filter(f=>f.date===d).flatMap(f=>f.rows).filter(passRaw);return{rev:l.reduce((a,r)=>a+r.rev,0),pr:l.reduce((a,r)=>a+r.profit,0),lo:-l.filter(r=>r.cmvOff>0&&r.profitOff<0).reduce((a,r)=>a+r.profitOff,0)}}),lb=ds.map(dm);
  c.style.display='block';
  c.innerHTML=`<h3 style="margin-top:0">Evolução diária (${ds.length} dia(s) carregados)</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">`+bars('Faturamento (R$)',m.map(x=>x.rev),lb,'#2563eb',ds)+bars('Lucro total (R$)',m.map(x=>x.pr),lb,'#067647',ds)+bars('Perda em ofertas (R$)',m.map(x=>x.lo),lb,'#b42318',ds)+'</div><p class="note" style="margin-bottom:0">Clique em uma barra para filtrar a tabela por aquele dia; clique de novo para voltar ao acumulado.</p>';
 }
-function buildDaily(){daily=new Map();files.forEach(f=>f.rows.forEach(x=>{const k=x.code+'|'+x.desc;let o=daily.get(k);if(!o){o={};daily.set(k,o)}const d=o[f.date]||(o[f.date]={qty:0,rev:0,profit:0,cmvOff:0,profitOff:0,cust:0});d.cust+=x.customers||0;d.qty+=x.qty;d.rev+=x.rev;d.profit+=x.profit;d.cmvOff+=x.cmvOff;d.profitOff+=x.profitOff}))}
+function buildDaily(){daily=new Map();af().forEach(f=>f.rows.forEach(x=>{const k=x.code+'|'+x.desc;let o=daily.get(k);if(!o){o={};daily.set(k,o)}const d=o[f.date]||(o[f.date]={qty:0,rev:0,profit:0,cmvOff:0,profitOff:0,cust:0});d.cust+=x.customers||0;d.qty+=x.qty;d.rev+=x.rev;d.profit+=x.profit;d.cmvOff+=x.cmvOff;d.profitOff+=x.profitOff}))}
 const tb=$('tipbox');let pinned=null;
 function showTip(el){tb.textContent=el.dataset.tip;tb.style.display='block';const r=el.getBoundingClientRect(),w=tb.offsetWidth,h=tb.offsetHeight;tb.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+'px';let y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);tb.style.top=y+'px'}
 function hideTip(){tb.style.display='none';pinned=null}
@@ -418,7 +427,7 @@ function fileDate(f){
 }
 function setCost(r,m){const a=(m==='emp'&&r.alt.emp)||r.alt.erp;r.cmv=a.cmv;r.profit=a.profit;r.cmvOff=a.cmvOff;r.profitOff=a.profitOff}
 const costLabel=ci=>$('costMode').value==='emp'&&ci.col?`"${ci.col}" (preço de compra)`+(ci.fb?` (${ci.fb} linhas sem valor usaram o CMV)`:''):'CMV do sistema (Ct Compra + Ct Venda, mesma lucratividade do ERP)';
-function periodLabel(){return mode()===1?'Arquivo: '+(files[0]?files[0].name:''):$('dayf').value?'Dia: '+fmtD($('dayf').value):`Período A: ${$('aFrom').value} a ${$('aTo').value}`}
+function periodLabel(){return (storeSel()?'Loja: '+storeSel()+' · ':'')+(mode()===1?'Arquivo: '+(files[0]?files[0].name:''):$('dayf').value?'Dia: '+fmtD($('dayf').value):`Período A: ${$('aFrom').value} a ${$('aTo').value}`)}
 function parseFile(f){return new Promise((ok,no)=>{const rd=new FileReader();rd.onerror=no;rd.onload=e=>{try{
  const wb=XLSX.read(e.target.result,{type:'array',cellDates:false,dense:true,sheets:0});
  const data=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
@@ -437,7 +446,7 @@ function parseFile(f){return new Promise((ok,no)=>{const rd=new FileReader();rd.
  ok({name:f.name,date:fileDate(f),rows:rs,offCols:[k.cmvOff,k.profitOff],costInfo:{col:k.ctE,fb}})}catch(err){no(err)}};rd.readAsArrayBuffer(f)})}
 function aggregate(from,to){
  const m=new Map(),F=['qty','rev','cmv','profit','cmvOff','profitOff','customers','profitErp','ctC','cmvErp','profitOffErp'];
- files.filter(f=>mode()===1||((!from||f.date>=from)&&(!to||f.date<=to))).forEach(f=>f.rows.forEach(x=>{
+ af().filter(f=>mode()===1||((!from||f.date>=from)&&(!to||f.date<=to))).forEach(f=>f.rows.forEach(x=>{
   const key=x.code+'|'+x.desc;let a=m.get(key);if(!a){a={code:x.code,desc:x.desc,key,grp:x.grp,sup:x.sup,ean:x.ean};F.forEach(c=>a[c]=0);m.set(key,a)}F.forEach(c=>a[c]+=x[c])}));
  return [...m.values()].map(a=>(a.margin=a.rev?a.profit/a.rev*100:0,a.marginErp=a.rev?a.profitErp/a.rev*100:0,a.price=a.qty?a.rev/a.qty:0,a.costUnit=a.qty?a.cmv/a.qty:0,a));
 }
@@ -455,13 +464,13 @@ function fillDays(){const sel=$('dayf'),cur=sel.value,ds=alldays();
  sel.value=ds.includes(cur)?cur:''}
 const effRange=()=>$('dayf').value?[$('dayf').value,$('dayf').value]:[$('aFrom').value,$('aTo').value];
 function runAnalysis(){
- buildDaily();fillDays();const er=mode()===2?effRange():[$('aFrom').value,$('aTo').value];
+ fillStores();rebuildBase();buildDaily();fillDays();const er=mode()===2?effRange():[$('aFrom').value,$('aTo').value];
  rows=aggregate(er[0],er[1]);rows.forEach(r=>r.d=daily.get(r.key)||{});rows.forEach(applyBase);fillFilters(rows);rows=rows.filter(passB);
- pdays=mode()===2?alldays().filter(d=>inR(d,er[0],er[1])):[files[0].date];
+ pdays=mode()===2?alldays().filter(d=>inR(d,er[0],er[1])):[(af()[0]||files[0]).date];
  const m2=mode()===2;$('vfield').style.display=m2?'flex':'none';$('dfield').style.display=m2?'flex':'none';$('qf').style.display=m2?'flex':'none';
  current=Math.min(current,6);build();renderCompare();renderChart();rzFill();
 }
-function renderFiles(){$('flist').innerHTML=files.map((f,i)=>`<span>${esc(f.name)} <input type="date" value="${f.date}" onchange="files[${i}].date=this.value;initPeriods(false)"></span>`).join('')}
+function renderFiles(){$('flist').innerHTML=files.map((f,i)=>`<span>${esc(f.name)} <select onchange="files[${i}].store=this.value;initPeriods(false)">${[...new Set([...stList(),...files.map(x=>x.store)])].map(n=>`<option ${n===f.store?'selected':''}>${esc(n)}</option>`).join('')}</select> <input type="date" value="${f.date}" onchange="files[${i}].date=this.value;initPeriods(false)"></span>`).join('')}
 function initPeriods(reset){
  const ds=alldays();
  ['aFrom','aTo','bFrom','bTo'].forEach(id=>{$(id).min=ds[0];$(id).max=ds[ds.length-1]});
@@ -471,6 +480,7 @@ function initPeriods(reset){
 document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{$('file').multiple=mode()===2;$('file').value='';$('vmode').value='std';$('dayf').innerHTML='';qf='';files=[];rows=[];$('app').style.display='none';$('status').textContent=mode()===2?'Selecione os arquivos de todos os dias e clique em Analisar.':'Envie o relatório para começar.'}));
 $('file').addEventListener('change',()=>$('status').textContent='Arquivo(s) selecionado(s). Clique em Analisar.');
 function finishLoad(src){
+ fillStores();
  const n=files.reduce((a,f)=>a+f.rows.length,0),no=files.reduce((a,f)=>a+f.rows.filter(r=>r.cmvOff>0).length,0),oc=files[0].offCols||['',''],ci=files[0].costInfo||{};
  const cl=' Custo usado: '+(ci.col?costLabel(ci):'CMV do relatório (coluna Ct Empresa não encontrada).');
  $('status').textContent=src==='hist'?`Carregado do histórico: ${files.length} dia(s), ${n.toLocaleString('pt-BR')} linhas, ${no.toLocaleString('pt-BR')} em oferta (CMV Oferta > 0).`+cl
@@ -478,10 +488,33 @@ function finishLoad(src){
  $('periodCard').style.display=mode()===2?'block':'none';current=0;
  if(mode()===2){renderFiles();initPeriods(true)}else runAnalysis();
 }
-$('loadBtn').addEventListener('click',async()=>{
+const storeSel=()=>$('storeSel').value;
+function af(){const s=storeSel();return s?files.filter(f=>f.store===s):files}
+function stList(){try{return JSON.parse(localStorage.getItem('dgStores')||'null')||['Cavaleiro','Barra']}catch(e){return['Cavaleiro','Barra']}}
+function stAdd(n){const l=stList();if(n&&!l.includes(n)){l.push(n);try{localStorage.setItem('dgStores',JSON.stringify(l))}catch(e){}}fillStList()}
+function fillStList(){$('storeList').innerHTML=[...new Set([...stList(),...files.map(f=>f.store)])].map(n=>`<option value="${esc(n)}">`).join('')}
+const inferStore=(name,def)=>{const k=[...new Set([...stList(),...files.map(f=>f.store)])].find(n=>nz(name).includes(nz(n)));return k||def};
+async function doLoad(add){
  const fs=[...$('file').files];if(!fs.length){alert('Selecione um arquivo.');return}
- try{files=await Promise.all((mode()===1?fs.slice(0,1):fs).map(parseFile));finishLoad()}catch(err){alert(err.message);console.error(err)}
-});
+ const def=$('loadStore').value.trim()||'Cavaleiro';stAdd(def);
+ try{const ps=await Promise.all((mode()===1&&!add?fs.slice(0,1):fs).map(async f=>{const o=await parseFile(f);o.store=inferStore(f.name,def);stAdd(o.store);return o}));
+  if(add){files=files.filter(f=>!ps.some(q=>q.store===f.store&&q.date===f.date)).concat(ps);if(files.length>1){document.querySelector('input[name=mode][value="2"]').checked=true;$('file').multiple=true}}else files=ps;
+  fillStores();if(new Set(files.map(f=>f.store)).size>1)$('storeSel').value='';
+  finishLoad()}catch(err){alert(err.message);console.error(err)}
+}
+$('loadBtn').addEventListener('click',()=>doLoad(false));$('addBtn').addEventListener('click',()=>doLoad(true));
+function fillStores(){
+ const ss=[...new Set(files.map(f=>f.store))],sel=$('storeSel'),cur=sel.value;
+ sel.innerHTML=(ss.length>1?'<option value="">Todas as lojas (consolidado)</option>':'')+ss.map(n=>`<option>${esc(n)}</option>`).join('');
+ sel.value=[...sel.options].some(o=>o.value===cur)?cur:(ss.length>1?'':ss[0]||'');
+ $('cmpBtn').style.display=ss.length>1?'':'none';$('cmpBox').style.display=ss.length>1?'':'none';
+ $('storeNote').textContent=ss.map(n=>`${n}: ${new Set(files.filter(f=>f.store===n).map(f=>f.date)).size} dia(s)`).join(' · ');
+ [['cmpA',0],['cmpB',1]].forEach(([id,i])=>{const e=$(id),c=e.value;e.innerHTML=ss.map(n=>`<option>${esc(n)}</option>`).join('');e.value=ss.includes(c)?c:(ss[i]||ss[0]||'')});
+ if(ss.length>1&&$('cmpA').value===$('cmpB').value)$('cmpB').value=ss.find(n=>n!==$('cmpA').value);
+}
+$('storeSel').addEventListener('change',()=>{rebuildBase();if(files.length)runAnalysis()});
+fillStList();
+
 ['aFrom','aTo','bFrom','bTo'].forEach(id=>$(id).addEventListener('change',runAnalysis));
 $('splitBtn').addEventListener('click',()=>{const d=alldays();if(d.length<2){alert('Carregue pelo menos 2 dias.');return}const h=Math.ceil(d.length/2);$('aFrom').value=d[0];$('aTo').value=d[h-1];$('bFrom').value=d[h];$('bTo').value=d[d.length-1];$('vmode').value='cmp';runAnalysis()});
 $('vmode').addEventListener('change',render);
@@ -524,7 +557,7 @@ const ncode=c=>String(c).trim().replace(/^0+/,'');
 const PROMO=/(\d+)\s*(?:un\w*\.?|pcs?|p[cç]\w*)?\s*por\s*(?:r\$)?\s*(\d+(?:[.,]\d+)?)/i;
 const readBuf=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsArrayBuffer(f)});
 function costBase(){
- const m=new Map();[...files].sort((a,b)=>a.date<b.date?-1:1).forEach(f=>f.rows.forEach(r=>{if(r.qty>0&&r.cmv>0&&r.rev>0)m.set(r.code+'|'+r.desc,{code:r.code,desc:r.desc,cost:r.cmv/r.qty,price:r.rev/r.qty,ctc:r.ctC>0?r.ctC/r.qty:0,vr:r.ctC>0&&r.rev>0?Math.max(0,(r.cmvErp-r.ctC)/r.rev):0})}));
+ const m=new Map();[...af()].sort((a,b)=>a.date<b.date?-1:1).forEach(f=>f.rows.forEach(r=>{if(r.qty>0&&r.cmv>0&&r.rev>0)m.set(r.code+'|'+r.desc,{code:r.code,desc:r.desc,cost:r.cmv/r.qty,price:r.rev/r.qty,ctc:r.ctC>0?r.ctC/r.qty:0,vr:r.ctC>0&&r.rev>0?Math.max(0,(r.cmvErp-r.ctC)/r.rev):0})}));
  const L=[...m.values()],byCode=new Map();L.forEach(b=>{b.t=toks(b.desc);if(String(b.code).trim()!=='')byCode.set(ncode(b.code),b)});return{L,byCode};
 }
 function findBase(o,B){
@@ -762,7 +795,7 @@ $('xlsBtn').addEventListener('click',()=>{
  for(let i=1;i<=x.L.length;i++)F.forEach((f,k)=>{const c=ws[XLSX.utils.encode_cell({r:i,c:k})];if(c&&f[2])c.z=f[2]});
  const b=x.L.length+2;[['0.0%'],[M],[M],['0.0%']].forEach((f,i)=>[1,2].forEach(c=>{const q=ws[XLSX.utils.encode_cell({r:b+i,c})];if(q)q.z=f[0]}));
  XLSX.utils.book_append_sheet(wb,ws,'Mix de Ofertas')}}
- addAnalysisSheets(wb);if(BASE.hasStock)['stk','neg'].forEach(k=>{const l=rows.filter(QF[k]);if(l.length)XLSX.utils.book_append_sheet(wb,matrixSheet(l,k),k==='stk'?'Comprar-estoque baixo':'Estoque negativo')});OFFMODE=true;XLSX.utils.book_append_sheet(wb,sheetFor(rows.filter(r=>r.offer).sort(SORTS.poff)),'Ofertas');OFFMODE=false;
+ addAnalysisSheets(wb);if(cmpStores().length>1){const K=cmpKpis(),ws=XLSX.utils.aoa_to_sheet([['Indicador',...K.ss,'Consolidado'],...K.M.map(m=>[m[0],...K.R.map(o=>Math.round(cmpV(o,m)*100)/100),Math.round(cmpV(K.T,m)*100)/100])]);ws['!cols']=[{wch:32},...K.ss.map(()=>({wch:16})),{wch:16}];XLSX.utils.book_append_sheet(wb,ws,'Lojas')}if(BASE.hasStock)['stk','neg'].forEach(k=>{const l=rows.filter(QF[k]);if(l.length)XLSX.utils.book_append_sheet(wb,matrixSheet(l,k),k==='stk'?'Comprar-estoque baixo':'Estoque negativo')});OFFMODE=true;XLSX.utils.book_append_sheet(wb,sheetFor(rows.filter(r=>r.offer).sort(SORTS.poff)),'Ofertas');OFFMODE=false;
  saveWb(wb,'diagnostico_itens.xlsx');
 });
 $('csvBtn').addEventListener('click',()=>{
@@ -798,9 +831,9 @@ async function hSession(){
  hMsg(isEd?'Você pode salvar e excluir relatórios.':'Acesso somente para consulta.');await hList();baseCloudLoad();
 }
 async function hList(){
- const{data,error}=await sb.from('relatorios').select('data,nome_arquivo,criado_em,criado_por').order('data',{ascending:false});
- if(error){hMsg('Erro ao listar: '+error.message);return}
- $('hBody').innerHTML=data.length?data.map(h=>`<tr><td class="l"><input type="checkbox" data-d="${h.data}"></td><td class="l">${fmtD(h.data)}</td><td class="l">${esc(h.nome_arquivo||'')}</td><td class="l">${new Date(h.criado_em).toLocaleString('pt-BR')}</td><td class="l">${esc(h.criado_por||'')}</td></tr>`).join(''):'<tr><td class="l" colspan="5">Nenhum relatório salvo ainda.</td></tr>';
+ const{data,error}=await sb.from('relatorios').select('id,data,loja,nome_arquivo,criado_em,criado_por').order('data',{ascending:false});
+ if(error){hMsg(/loja/.test(error.message)?'Atualize o banco: rode o arquivo supabase_lojas.sql no SQL Editor do Supabase.':'Erro ao listar: '+error.message);return}
+ $('hBody').innerHTML=data.length?data.map(h=>`<tr><td class="l"><input type="checkbox" data-d="${h.id}"></td><td class="l">${fmtD(h.data)}</td><td class="l">${esc(h.loja||'')}</td><td class="l">${esc(h.nome_arquivo||'')}</td><td class="l">${new Date(h.criado_em).toLocaleString('pt-BR')}</td><td class="l">${esc(h.criado_por||'')}</td></tr>`).join(''):'<tr><td class="l" colspan="6">Nenhum relatório salvo ainda.</td></tr>';
  $('hAll').checked=false;
 }
 $('hLogin').addEventListener('click',async()=>{if(!sb)return;const{error}=await sb.auth.signInWithPassword({email:$('hEmail').value.trim(),password:$('hPass').value});if(error)alert('Não foi possível entrar: '+error.message);$('hPass').value=''});
@@ -811,42 +844,54 @@ $('hAll').addEventListener('change',e=>document.querySelectorAll('#hBody input[d
 $('hLoad').addEventListener('click',async()=>{
  const ds=hSel();if(!ds.length){alert('Marque ao menos um dia na lista.');return}
  hMsg('Carregando '+ds.length+' dia(s)...');
- const{data,error}=await sb.from('relatorios').select('data,nome_arquivo,linhas,meta').in('data',ds).order('data');
+ const{data,error}=await sb.from('relatorios').select('id,data,loja,nome_arquivo,linhas,meta').in('id',ds).order('data');
  if(error){hMsg('Erro ao carregar: '+error.message);return}
  const m2=data.length>1,cm=$('costMode').value;
  document.querySelector(`input[name=mode][value="${m2?2:1}"]`).checked=true;$('file').multiple=m2;$('file').value='';$('vmode').value='std';$('dayf').innerHTML='';qf='';
- files=data.map(h=>({name:h.nome_arquivo||h.data,date:h.data,rows:decRows(h.linhas,cm),offCols:(h.meta&&h.meta.offCols)||['',''],costInfo:(h.meta&&h.meta.costInfo)||{}}));
- finishLoad('hist');hMsg(isEd?'Você pode salvar e excluir relatórios.':'Acesso somente para consulta.');
+ files=data.map(h=>({store:h.loja||'Cavaleiro',name:h.nome_arquivo||h.data,date:h.data,rows:decRows(h.linhas,cm),offCols:(h.meta&&h.meta.offCols)||['',''],costInfo:(h.meta&&h.meta.costInfo)||{}}));
+ fillStores();if(new Set(files.map(f=>f.store)).size>1)$('storeSel').value='';finishLoad('hist');hMsg(isEd?'Você pode salvar e excluir relatórios.':'Acesso somente para consulta.');
 });
 $('hSave').addEventListener('click',async()=>{
  if(!files.length){alert('Carregue e analise os arquivos antes de salvar.');return}
  if(mode()===1){const d=prompt('Data deste relatório (AAAA-MM-DD):',files[0].date);if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(d))return;files[0].date=d}
- if(!confirm('Salvar no histórico (dias que já existem serão substituídos):\n\n'+files.map(f=>fmtD(f.date)+'  '+f.name).join('\n')))return;
+ if(!confirm('Salvar no histórico (dias que já existem serão substituídos):\n\n'+files.map(f=>fmtD(f.date)+'  '+(f.store||'')+'  '+f.name).join('\n')))return;
  for(const f of files){hMsg('Salvando '+fmtD(f.date)+'...');
-  const{error}=await sb.from('relatorios').upsert({data:f.date,nome_arquivo:f.name,linhas:encRows(f.rows),meta:{offCols:f.offCols,costInfo:f.costInfo}},{onConflict:'data'});
+  const{error}=await sb.from('relatorios').upsert({data:f.date,loja:f.store||'Cavaleiro',nome_arquivo:f.name,linhas:encRows(f.rows),meta:{offCols:f.offCols,costInfo:f.costInfo}},{onConflict:'data,loja'});
   if(error){hMsg('Erro ao salvar '+f.name+': '+error.message);alert('Erro ao salvar '+f.name+': '+error.message);return}}
  hMsg('Salvo no histórico.');await hList();
 });
 $('hDel').addEventListener('click',async()=>{
  const ds=hSel();if(!ds.length){alert('Marque os dias que deseja excluir.');return}
- if(!confirm('Excluir do histórico: '+ds.map(fmtD).join(', ')+'? Isso não pode ser desfeito.'))return;
- const{data,error}=await sb.from('relatorios').delete().in('data',ds).select('data');
+ if(!confirm('Excluir do histórico '+ds.length+' relatório(s) selecionado(s)? Isso não pode ser desfeito.'))return;
+ const{data,error}=await sb.from('relatorios').delete().in('id',ds).select('id');
  if(error){alert('Erro ao excluir: '+error.message);return}
  if(!data||!data.length)alert('Nada foi excluído: sua conta não tem permissão de edição.');
  await hList();
 });
 
-/* ====== Base de dados: DPTO, departamento e comprador ====== */
+/* ====== Base de dados: DPTO, departamento, comprador e estoque (uma base por loja) ====== */
 const DPTO={100:'Mercearia Seca',101:'Mercearia Doce',102:'Bebidas',103:'Laticínios',104:'Congelado/Resfriado',105:'Açougue',106:'Peixaria',107:'Padaria',108:'F.L.V',109:'Limpeza',110:'Higiene/Beleza',111:'Artigos para o Lar',112:'Produtos para Animais',113:'Uso e Consumo',114:'Charque',115:'Restaurante',116:'Lanchonete',117:'Confeitaria/Pastelaria',118:'Padaria/Pastelaria/Confeitaria Terceirizada',999:'Classificar'};
 const DEPTO={'Mercearia':[100,101,102,109,110,111,112],'Laticínios':[103,104,106,114],'F.L.V':[108],'Produção':[107,115,116,117,118],'Açougue':[105]};
 const dptoDepto=c=>{for(const k of Object.keys(DEPTO))if(DEPTO[k].includes(c))return k;return''};
-let BASE={byCode:new Map(),byBar:new Map(),n:0,list:[],hasStock:false},baseName='';
-function setBase(list){BASE={byCode:new Map(),byBar:new Map(),n:list.length,list,hasStock:list.some(x=>x[4]!=null)};
- list.forEach(x=>{const o={dpto:x[2],comp:x[3],est:x[4]==null?null:x[4]};if(String(x[0])!=='')BASE.byCode.set(ncode(x[0]),o);if(String(x[1])!=='')BASE.byBar.set(ncode(x[1]),o)})}
-function bInfo(code,ean){
- if(!BASE.n)return{};let b=BASE.byCode.get(ncode(code));if(!b&&ean)b=BASE.byBar.get(ncode(ean));
+let BASES={},BASE={byCode:new Map(),byBar:new Map(),n:0,list:[],hasStock:false},BASE_ALL=BASE;
+function mkBase(list){const b={byCode:new Map(),byBar:new Map(),n:list.length,list,hasStock:list.some(x=>x[4]!=null)};
+ list.forEach(x=>{const o={dpto:x[2],comp:x[3],est:x[4]==null?null:x[4]};if(String(x[0])!=='')b.byCode.set(ncode(x[0]),o);if(String(x[1])!=='')b.byBar.set(ncode(x[1]),o)});return b}
+function mergeBases(ss,noStock){
+ const M={byCode:new Map(),byBar:new Map(),n:0,list:[],hasStock:false};
+ ss.forEach(st=>{const b=BASES[st];if(!b)return;
+  b.byCode.forEach((o,k)=>{const m=M.byCode.get(k);if(!m)M.byCode.set(k,{dpto:o.dpto,comp:o.comp,est:noStock?null:o.est});else if(!noStock&&o.est!=null)m.est=(m.est==null?0:m.est)+o.est});
+  b.byBar.forEach((o,k)=>{if(!M.byBar.has(k))M.byBar.set(k,{dpto:o.dpto,comp:o.comp,est:noStock?null:o.est})})});
+ M.n=Math.max(M.byCode.size,M.byBar.size);M.hasStock=!noStock&&ss.some(st=>BASES[st]&&BASES[st].hasStock);return M}
+function rebuildBase(){
+ const ks=Object.keys(BASES),st=storeSel();
+ if(!ks.length){BASE={byCode:new Map(),byBar:new Map(),n:0,list:[],hasStock:false};BASE_ALL=BASE;return}
+ BASE_ALL=mergeBases(ks,false);BASE=st?(BASES[st]||mergeBases(ks,true)):BASE_ALL}
+function setStoreBase(st,list,name){BASES[st]=Object.assign(mkBase(list),{name});rebuildBase()}
+function bInfo(code,ean,store){
+ const B=store?(BASES[store]||BASE_ALL):BASE;if(!B.n)return{};
+ let b=B.byCode.get(ncode(code));if(!b&&ean)b=B.byBar.get(ncode(ean));
  if(!b)return{dpto:'',depto:'',comp:'',estoque:null};const c=b.dpto;
- return{estoque:b.est==null?null:b.est,dptoCod:c,dpto:c!==''?`${c} · ${DPTO[c]||'DPTO '+c}`:'',depto:c!==''?(dptoDepto(c)||'(sem departamento)'):'',comp:b.comp||''};
+ return{estoque:(store&&!BASES[store])||b.est==null?null:b.est,dptoCod:c,dpto:c!==''?`${c} · ${DPTO[c]||'DPTO '+c}`:'',depto:c!==''?(dptoDepto(c)||'(sem departamento)'):'',comp:b.comp||''};
 }
 const applyBase=r=>Object.assign(r,bInfo(r.code,r.ean));
 function passB(o){if(!BASE.n)return true;const f={depto:$('fDepto').value,dpto:$('fDpto').value,comp:$('fComp').value};
@@ -870,22 +915,73 @@ function baseFromData(data){
 }
 async function baseFromFile(f){const wb=XLSX.read(await readBuf(f),{type:'array',dense:true,sheets:0});return baseFromData(aoaToObjs(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})).data)}
 const bMsg=t=>{$('bMsg').textContent=t};
-function baseSummary(src){const n=BASE.n,sk=BASE.hasStock?` Estoque informado para ${BASE.list.filter(x=>x[4]!=null).length.toLocaleString('pt-BR')} itens.`:'',d=BASE.list.filter(x=>x[2]!=='').length,c=BASE.list.filter(x=>x[3]).length,un=[...new Set(BASE.list.map(x=>x[2]).filter(x=>x!==''&&!DPTO[x]))];
- bMsg(`${src}: ${n.toLocaleString('pt-BR')} itens (${d.toLocaleString('pt-BR')} com DPTO, ${c.toLocaleString('pt-BR')} com comprador).`+sk+(un.length?` DPTO sem nome cadastrado: ${un.join(', ')}.`:''))}
-function persistBase(){try{localStorage.setItem('dgBase',JSON.stringify({list:BASE.list,name:baseName}))}catch(e){}}
-function refreshBase(){$('bSave').style.display=isEd&&BASE.n&&sb?'':'none';if(files.length)runAnalysis();else fillFilters([])}
+function baseSummaryAll(src){
+ const ks=Object.keys(BASES);if(!ks.length){bMsg('Nenhuma base carregada.');return}
+ const un=new Set();
+ const parts=ks.map(k=>{const b=BASES[k],d=b.list.filter(x=>x[2]!=='').length,c=b.list.filter(x=>x[3]).length,e=b.list.filter(x=>x[4]!=null).length;b.list.forEach(x=>{if(x[2]!==''&&!DPTO[x[2]])un.add(x[2])});
+  return`${k}: ${b.n.toLocaleString('pt-BR')} itens (${d.toLocaleString('pt-BR')} com DPTO, ${c.toLocaleString('pt-BR')} com comprador`+(e?`, estoque em ${e.toLocaleString('pt-BR')}`:'')+')'});
+ bMsg(`${src}: ${parts.join(' · ')}.`+(un.size?` DPTO sem nome cadastrado: ${[...un].join(', ')}.`:''))}
+function persistBase(){try{localStorage.setItem('dgBases',JSON.stringify(Object.fromEntries(Object.entries(BASES).map(([k,v])=>[k,{list:v.list,name:v.name}]))))}catch(e){}}
+function refreshBase(){$('bSave').style.display=isEd&&Object.keys(BASES).length&&sb?'':'none';if(files.length)runAnalysis();else fillFilters([])}
 async function baseCloudLoad(){
- if(!sb)return;const{data,error}=await sb.from('base_dados').select('linhas,nome_arquivo,atualizado_em').eq('id',1).maybeSingle();
- if(error||!data||!data.linhas)return;setBase(data.linhas);baseName=data.nome_arquivo||'';persistBase();baseSummary('Base da nuvem ('+(baseName||'arquivo')+', '+new Date(data.atualizado_em).toLocaleDateString('pt-BR')+')');refreshBase();
+ if(!sb)return;let{data,error}=await sb.from('base_dados').select('loja,linhas,nome_arquivo,atualizado_em');
+ if(error){const r=await sb.from('base_dados').select('linhas,nome_arquivo,atualizado_em').eq('id',1).maybeSingle();if(r.error||!r.data)return;data=[Object.assign({loja:'Cavaleiro'},r.data)]}
+ let n=0;(data||[]).forEach(r=>{if(r.linhas){stAdd(r.loja||'Cavaleiro');BASES[r.loja||'Cavaleiro']=Object.assign(mkBase(r.linhas),{name:r.nome_arquivo||''});n++}});
+ if(!n)return;rebuildBase();persistBase();baseSummaryAll('Base da nuvem');refreshBase();
 }
 $('bLoad').addEventListener('click',async()=>{const f=$('bFile').files[0];if(!f){alert('Selecione o arquivo da base de dados.');return}
- try{setBase(await baseFromFile(f));baseName=f.name;persistBase();baseSummary('Base carregada');refreshBase()}catch(e){alert(e.message)}});
-$('bClear').addEventListener('click',()=>{setBase([]);baseName='';try{localStorage.removeItem('dgBase')}catch(e){}bMsg('Nenhuma base carregada.');$('fDepto').value=$('fDpto').value=$('fComp').value='';refreshBase()});
-$('bSave').addEventListener('click',async()=>{if(!sb||!BASE.n)return;if(!confirm('Salvar esta base na nuvem? Ela substitui a base atual para todos os usuários.'))return;
- const{error}=await sb.from('base_dados').upsert({id:1,linhas:BASE.list,nome_arquivo:baseName,atualizado_em:new Date().toISOString()},{onConflict:'id'});
- if(error){alert('Erro ao salvar a base: '+error.message);return}bMsg('Base salva na nuvem.')});
+ const st=$('bStore').value.trim()||'Cavaleiro';
+ try{setStoreBase(st,await baseFromFile(f),f.name);stAdd(st);persistBase();baseSummaryAll('Base carregada');refreshBase()}catch(e){alert(e.message)}});
+$('bClear').addEventListener('click',()=>{const st=$('bStore').value.trim()||'Cavaleiro';delete BASES[st];rebuildBase();persistBase();baseSummaryAll('Base removida de '+st);$('fDepto').value=$('fDpto').value=$('fComp').value='';refreshBase()});
+$('bSave').addEventListener('click',async()=>{const st=$('bStore').value.trim()||'Cavaleiro',b=BASES[st];if(!sb||!b){alert('Carregue a base da loja "'+st+'" antes de salvar.');return}
+ if(!confirm('Salvar a base da loja "'+st+'" na nuvem? Ela substitui a base atual dessa loja para todos os usuários.'))return;
+ const{error}=await sb.from('base_dados').upsert({loja:st,linhas:b.list,nome_arquivo:b.name||'',atualizado_em:new Date().toISOString()},{onConflict:'loja'});
+ if(error){alert(/loja/.test(error.message)?'Atualize o banco: rode o arquivo supabase_lojas.sql no SQL Editor do Supabase.':'Erro ao salvar a base: '+error.message);return}bMsg('Base de '+st+' salva na nuvem.')});
 ['fDepto','fDpto','fComp'].forEach(id=>$(id).addEventListener('change',()=>{if(files.length)runAnalysis()}));
-try{const j=JSON.parse(localStorage.getItem('dgBase')||'null');if(j&&j.list&&j.list.length){setBase(j.list);baseName=j.name||'';baseSummary('Base deste navegador'+(baseName?' ('+baseName+')':''))}}catch(e){}
+try{let j=JSON.parse(localStorage.getItem('dgBases')||'null');if(!j){const o=JSON.parse(localStorage.getItem('dgBase')||'null');if(o&&o.list)j={Cavaleiro:o}}
+ if(j)Object.keys(j).forEach(k=>{if(j[k]&&j[k].list&&j[k].list.length)BASES[k]=Object.assign(mkBase(j[k].list),{name:j[k].name||''})});
+ rebuildBase();if(Object.keys(BASES).length)baseSummaryAll('Base deste navegador')}catch(e){}
+
+/* ====== Comparar lojas ====== */
+const cmpRange=()=>mode()===2?effRange():[null,null],cmpStores=()=>[...new Set(files.map(f=>f.store))];
+function storeAgg(st,from,to){
+ const m=new Map();files.filter(f=>f.store===st&&(!from||f.date>=from)&&(!to||f.date<=to)).forEach(f=>f.rows.forEach(x=>{const k=x.code+'|'+x.desc;let a=m.get(k);
+  if(!a){a={code:x.code,desc:x.desc,ean:x.ean,grp:x.grp,qty:0,rev:0,profit:0,profitErp:0,cmvOff:0,profitOffErp:0,cust:0};m.set(k,a)}
+  a.qty+=x.qty;a.rev+=x.rev;a.profit+=x.profit;a.profitErp+=x.profitErp;a.cmvOff+=x.cmvOff;a.profitOffErp+=x.profitOffErp;a.cust+=x.customers||0}));
+ return[...m.values()].map(a=>Object.assign(a,bInfo(a.code,a.ean,st))).filter(passB)}
+const cmpV=(o,m)=>m[1]?o[m[1]]:(m[2]==='p1'?(o.rev?o.pr/o.rev*100:0):(o.rev?o.pe/o.rev*100:0));
+function cmpKpis(){
+ const ss=cmpStores(),[f,t]=cmpRange(),R=ss.map(s=>{const o={rev:0,pr:0,pe:0,cu:0,n:0,neg:0,loss:0,of:0,ofr:0};
+  storeAgg(s,f,t).forEach(x=>{if(!(x.qty>0))return;o.n++;o.rev+=x.rev;o.pr+=x.profit;o.pe+=x.profitErp;o.cu+=x.cust;if(x.profit<0){o.neg++;o.loss+=x.profit}if(x.cmvOff>0){o.of++;o.ofr+=x.profitOffErp}});return o});
+ const T=R.reduce((a,o)=>{for(const k in o)a[k]=(a[k]||0)+o[k];return a},{});
+ const M=[['Faturamento','rev','m'],['Lucro (custo usado)','pr','m'],['Margem (custo usado)',null,'p1'],['Lucro sistema (ERP)','pe','m'],['Margem sistema (ERP)',null,'p2'],['Clientes (soma por item)','cu','n'],['Itens vendidos','n','n'],['Itens em prejuízo','neg','n'],['Perda com prejuízo','loss','m'],['Itens em oferta','of','n'],['Resultado das ofertas (ERP)','ofr','m']];
+ return{ss,R,T,M}}
+function renderCmp(){
+ if(!$('cmpBox').open||cmpStores().length<2)return;
+ const[f,t]=cmpRange(),K=cmpKpis(),ss=K.ss,fm=(v,ty)=>ty==='m'?money(v):ty[0]==='p'?pct(v):num(v);
+ $('cmpKpi').innerHTML='<table class="cmp"><thead><tr><th class="l"></th>'+ss.map(s=>`<th>${esc(s)}</th>`).join('')+'<th>Consolidado</th>'+(ss.length===2?`<th>Dif. margem (${esc(ss[1])} − ${esc(ss[0])})</th>`:'')+'</tr></thead><tbody>'+
+  K.M.map(m=>{const vs=K.R.map(o=>cmpV(o,m)),dif=ss.length===2&&m[2][0]==='p'?`<td><span class="${vs[1]-vs[0]>=0?'good':'bad'}">${vs[1]-vs[0]>=0?'+':''}${num(vs[1]-vs[0])} p.p.</span></td>`:(ss.length===2?'<td></td>':'');
+   return`<tr><td class="l"><b>${m[0]}</b></td>${vs.map(v=>`<td class="${m[2]==='m'&&v<0?'bad':''}">${fm(v,m[2])}</td>`).join('')}<td>${fm(cmpV(K.T,m),m[2])}</td>${dif}</tr>`}).join('')+'</tbody></table>';
+ // por grupo
+ const by=$('cmpBy').value,lab={depto:'Departamento',dpto:'DPTO',comp:'Comprador',grp:'Grupo (relatório)'}[by],fb={depto:'(sem departamento)',dpto:'(sem DPTO)',comp:'(sem comprador)',grp:'(sem grupo)'}[by];
+ const G=new Map();ss.forEach((s,i)=>storeAgg(s,f,t).forEach(x=>{if(!(x.qty>0))return;const k=x[by]||fb;let g=G.get(k);if(!g){g={n:k,tot:0,v:ss.map(()=>({rev:0,pr:0}))};G.set(k,g)}g.v[i].rev+=x.rev;g.v[i].pr+=x.profit;g.tot+=x.rev}));
+ const mg=(g,i)=>g.v[i].rev?g.v[i].pr/g.v[i].rev*100:null,dd=g=>{const a=mg(g,0),b=mg(g,1);return a==null||b==null?null:b-a};
+ const cols=[{h:lab,l:1,v:g=>g.n,f:g=>esc(g.n)},...ss.flatMap((s,i)=>[{h:s+': faturamento',v:g=>g.v[i].rev,f:g=>money(g.v[i].rev)},{h:s+': margem',v:g=>mg(g,i)==null?-1e9:mg(g,i),f:g=>mg(g,i)==null?'—':pct(mg(g,i)),k:g=>mg(g,i)!=null&&mg(g,i)<0?'bad':''}]),...(ss.length===2?[{h:`Dif. margem (${ss[1]} − ${ss[0]})`,v:g=>dd(g)==null?-1e9:dd(g),f:g=>dd(g)==null?'—':(dd(g)>=0?'+':'')+num(dd(g))+' p.p.',k:g=>dd(g)==null?'':dd(g)<0?'bad':'good'}]:[])];
+ if(!SORTST.cg)SORTST.cg={c:-1,d:1};tbl('cg',cols,[...G.values()].sort((a,b)=>b.tot-a.tot),400);
+ // itens
+ const A=$('cmpA').value,B=$('cmpB').value,mn=P('cmpMin');
+ if(A&&B&&A!==B){
+  const mA=new Map(storeAgg(A,f,t).map(x=>[ncode(x.code),x])),L=[];
+  storeAgg(B,f,t).forEach(b=>{const a=mA.get(ncode(b.code));if(!a||a.qty<mn||b.qty<mn)return;const pA=a.rev/a.qty,pB=b.rev/b.qty,dif=(pB/pA-1)*100;if(Math.abs(dif)<1)return;
+   L.push({code:b.code,desc:b.desc,pA,pB,dif,mA:a.rev?a.profit/a.rev*100:0,mB:b.rev?b.profit/b.rev*100:0,qA:a.qty,qB:b.qty,imp:pA<pB?a.qty*(pB-pA):b.qty*(pA-pB)})});
+  $('ciNote').textContent=`${L.length} itens vendidos nas duas lojas com diferença de preço de pelo menos 1%. "Ganho se igualar" = quantidade da loja de menor preço × diferença de preço (sem considerar perda de volume). Diferenças podem ser legítimas (oferta, região, mix).`;
+  if(!SORTST.ci)SORTST.ci={c:-1,d:1};
+  tbl('ci',[{h:'Código',l:1,v:r=>String(r.code)},{h:'Descrição',l:1,v:r=>r.desc,f:r=>esc(r.desc)},{h:'Preço '+A,v:r=>r.pA,f:r=>money(r.pA)},{h:'Preço '+B,v:r=>r.pB,f:r=>money(r.pB)},{h:`Dif. (${B} vs ${A})`,v:r=>r.dif,f:r=>(r.dif>=0?'+':'')+pct(r.dif)},{h:'Margem '+A,v:r=>r.mA,f:r=>pct(r.mA),k:r=>r.mA<0?'bad':''},{h:'Margem '+B,v:r=>r.mB,f:r=>pct(r.mB),k:r=>r.mB<0?'bad':''},{h:'Qtde '+A,v:r=>r.qA,f:r=>num(r.qA)},{h:'Qtde '+B,v:r=>r.qB,f:r=>num(r.qB)},{h:'Ganho se igualar',v:r=>r.imp,f:r=>money(r.imp),k:r=>'good'}],L.sort((a,b)=>b.imp-a.imp),300);
+ }else{$('ciNote').textContent='Escolha duas lojas diferentes (A e B) para comparar os preços dos itens.';$('ciHead').innerHTML=$('ciBody').innerHTML=''}
+}
+$('cmpBtn').addEventListener('click',()=>{$('cmpBox').open=true;renderCmp();$('cmpBox').scrollIntoView({behavior:'smooth'})});
+$('cmpBox').addEventListener('toggle',renderCmp);['cmpBy','cmpA','cmpB','cmpMin'].forEach(id=>$(id).addEventListener('change',renderCmp));
+['cg','ci'].forEach(id=>$(id+'Head').addEventListener('click',e=>{const th=e.target.closest('th[data-c]');if(!th)return;const st=SORTST[id]||(SORTST[id]={c:-1,d:1}),c=+th.dataset.c;if(st.c===c){if(st.d===1)st.d=-1;else{st.c=-1;st.d=1}}else{st.c=c;st.d=1}renderCmp()}));
 
 /* ====== Resumo para o gestor ====== */
 function genSummary(){
@@ -893,15 +989,15 @@ function genSummary(){
  const loja=$('sumLoja').value.trim()||'a loja',N=Math.max(1,Math.round(P('sumN'))||3),minL=Math.max(0,P('sumMin'));
  const rev=rows.reduce((a,r)=>a+r.rev,0),pr=rows.reduce((a,r)=>a+r.profitErp,0),mg=rev?pr/rev*100:0;
  let date=null,rel='no período';
- if(mode()===1)date=files[0]&&files[0].date;else if(pdays.length===1)date=pdays[0];
+ if(mode()===1)date=(af()[0]||files[0]||{}).date;else if(pdays.length===1)date=pdays[0];
  if(date){const t=new Date();t.setDate(t.getDate()-1);const iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
   rel=(date===iso?'ontem':'dia '+fmtD(date).slice(0,5))+' ('+new Date(date+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'})+')'}
  else if(pdays.length)rel='no período de '+dm(pdays[0])+' a '+dm(pdays[pdays.length-1]);
  let prev='';
- if(date){const ds=[...new Set(files.map(f=>f.date))].filter(d=>d<date).sort(),pd=ds[ds.length-1];
-  if(pd){const l=files.filter(f=>f.date===pd).flatMap(f=>f.rows).filter(passRaw),rv=l.reduce((a,r)=>a+r.rev,0),pf=l.reduce((a,r)=>a+r.profitErp,0);if(rv)prev=` (dia anterior, ${dm(pd)}: ${pct(pf/rv*100)})`}}
+ if(date){const ds=[...new Set(af().map(f=>f.date))].filter(d=>d<date).sort(),pd=ds[ds.length-1];
+  if(pd){const l=af().filter(f=>f.date===pd).flatMap(f=>f.rows).filter(passRaw),rv=l.reduce((a,r)=>a+r.rev,0),pf=l.reduce((a,r)=>a+r.profitErp,0);if(rv)prev=` (dia anterior, ${dm(pd)}: ${pct(pf/rv*100)})`}}
  const fl=BASE.n?[$('fDepto').value,$('fDpto').value,$('fComp').value].filter(Boolean):[];
- const L=[`Bom dia, fechamos ${rel} em ${loja} com margem de ${pct(mg)}${prev}`+(fl.length?` [filtro: ${fl.join(', ')}]`:'')];
+ const L=[`Bom dia, fechamos ${rel} em ${storeSel()||loja} com margem de ${pct(mg)}${prev}`+(fl.length?` [filtro: ${fl.join(', ')}]`:'')];
  const neg=rows.filter(r=>r.rev>0&&r.profitErp<=-minL).sort((a,b)=>a.profitErp-b.profitErp),tot=neg.reduce((a,r)=>a+r.profitErp,0);
  if(neg.length){
   L.push(`${neg.length} itens com prejuízo (a partir de ${money(minL)} cada), somando ${money(tot)} (${pct(rev?-tot/rev*100:0)} do faturamento).`,'','Principais problemas:');
