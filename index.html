@@ -31,7 +31,7 @@ th[data-c]{cursor:pointer;user-select:none}th[data-c]:hover{background:#eef2f6}t
 </style>
 </head>
 <body>
-<header><h1>Diagnóstico de Itens</h1><p>Cada item aparece em uma única análise, seguindo a hierarquia: Prejuízo → Margem → Preço/Giro → Baixo giro → Oportunidade.</p><p style="margin-top:6px;font-size:11px;color:#94a3b8">Versão de 12/11/2026 · várias lojas</p></header>
+<header><h1>Diagnóstico de Itens</h1><p>Cada item aparece em uma única análise, seguindo a hierarquia: Prejuízo → Margem → Preço/Giro → Baixo giro → Oportunidade.</p><p style="margin-top:6px;font-size:11px;color:#94a3b8">Versão de 13/11/2026 · plano de preços editável</p></header>
 <main>
 <div class="card">
   <div class="controls">
@@ -120,7 +120,11 @@ th[data-c]{cursor:pointer;user-select:none}th[data-c]:hover{background:#eef2f6}t
  <div class="controls" style="margin-top:14px">
   <div class="field"><label>Margem alvo (%) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Margem do sistema (lucro depois do custo de compra, do ICMS de saída e do custo operacional) que cada item deve atingir. Preço de equilíbrio = Ct Compra ÷ (1 − custos de venda do item). Preço p/ meta = Ct Compra ÷ (1 − custos de venda − margem alvo). Os custos de venda do item são (CMV − Ct Compra) ÷ Valor. O ganho considera a mesma quantidade vendida.">i</span></label><input id="planM" type="number" value="5" step=".5"></div>
   <div class="field"><label>Faixa de aumento</label><select id="planF"><option value="">Todas</option><option value="a">Até 5%</option><option value="b">De 5% a 10%</option><option value="c">Acima de 10%</option><option value="s">Verificar cadastro</option></select></div>
-  <div class="field"><label>Curva (faturamento)</label><select id="planC"><option value="">Todas</option><option>A</option><option>B</option><option>C</option></select></div><div class="field colwrap" style="position:relative"><label>&nbsp;</label><button id="planColBtn">Colunas ▾</button><div class="colpanel" id="planColPanel"></div></div>
+  <div class="field"><label>Curva (faturamento)</label><select id="planC"><option value="">Todas</option><option>A</option><option>B</option><option>C</option></select></div><div class="field"><label>Itens em oferta <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Itens em oferta no período têm preço médio mais baixo por causa da promoção. Escolha 'Só itens fora de oferta' para trabalhar o preço regular sem essa distorção.">i</span></label><select id="planOf"><option value="">Todos os itens</option><option value="no">Só itens fora de oferta</option><option value="yes">Só itens em oferta</option></select></div>
+  <div class="field"><label>Queda de volume (%) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Quanto você espera vender a menos depois do aumento. Com 0% o ganho considera as mesmas quantidades. Com 10%, mostra como fica se vender 10% menos.">i</span></label><input id="planVol" type="number" value="0" min="0" max="100" step="1" style="width:90px"></div>
+  <div class="field"><label>Marcar os N de maior ganho</label><input id="planMarkN" type="number" value="30" min="1" style="width:90px"></div>
+  <button id="planMark">Marcar</button><button id="planClr">Limpar marcados</button><button id="planReset">Voltar aos preços sugeridos</button>
+  <div class="field colwrap" style="position:relative"><label>&nbsp;</label><button id="planColBtn">Colunas ▾</button><div class="colpanel" id="planColPanel"></div></div>
  </div>
  <p class="note" id="planNote"></p><div class="kpis" id="planKpis" style="margin-top:12px"></div>
  <div class="tablewrap"><table><thead id="planHead"></thead><tbody id="planBody"></tbody></table></div><div id="planMore" style="margin-top:10px"></div></details>
@@ -132,8 +136,8 @@ th[data-c]{cursor:pointer;user-select:none}th[data-c]:hover{background:#eef2f6}t
   <div class="controls" style="margin-top:12px">
    <div class="field"><label>Lote salvo</label><select id="rzLote"></select></div>
    <div class="field"><label>Nome do lote</label><input id="rzName" placeholder="ex.: Reajuste mercearia sem. 46" style="width:230px"></div>
-   <div class="field"><label>Itens do plano <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Preenche a lista de códigos com os itens do Plano de Ação de Preços (os de maior ganho para a meta, sem os marcados como Verificar cadastro). O preço sugerido vai junto, depois do ponto e vírgula.">i</span></label><input id="rzN" type="number" value="30" min="1" style="width:80px"></div>
-   <button id="rzFromPlan">Preencher com o plano atual</button><button id="rzSave">Salvar lote</button><button id="rzDel">Excluir lote</button>
+   <div class="field"><label>Itens a usar <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="O plano é o bloco 🎯 Plano de Ação de Preços (abaixo da Curva ABC), onde você edita o preço novo de cada item. Aqui entram os itens que você marcou lá; se não marcou nenhum, entram os N de maior ganho do filtro atual. O preço novo de cada item vai junto, depois do ponto e vírgula.">i</span></label><input id="rzN" type="number" value="30" min="1" style="width:80px"></div>
+   <button id="rzFromPlan">Preencher com o Plano de Ação</button><button id="rzOpenPlan">Abrir o Plano de Ação</button><button id="rzSave">Salvar lote</button><button id="rzDel">Excluir lote</button>
   </div>
   <div class="field" style="margin-top:10px"><label>Códigos do lote <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Um item por linha: código, ou código;preço novo. É o que você reajustou. O sistema compara a venda antes e depois da data de início.">i</span></label><textarea id="rzCodes" rows="4" style="width:100%;padding:8px;border:1px solid #d0d5dd;border-radius:8px;font:13px Arial"></textarea></div>
   <div class="controls" style="margin-top:10px">
@@ -675,14 +679,20 @@ function addAnalysisSheets(wb){
   for(let i=1;i<=b.length;i++)f.forEach((z,k)=>{const c=ws[XLSX.utils.encode_cell({r:i,c:k})];if(z&&c)c.z=z});XLSX.utils.book_append_sheet(wb,ws,name)};
  [['grp','Grupos','Grupo'],['sup','Fornecedores','Fornecedor'],...(BASE.n?[['depto','Departamentos','Departamento'],['dpto','DPTO','DPTO'],['comp','Compradores','Comprador']]:[])].forEach(([by,name,lab])=>mk([lab,'Itens','Itens A','Qtde','Faturamento','% do faturamento','Lucro','Margem','Itens em prejuízo','Perda com prejuízo','Itens em oferta','Perda em ofertas'],
   grpData(by).sort((a,b)=>b.rev-a.rev).map(g=>[g.n,g.it,g.A,g.qty,g.rev,g.sh/100,g.pr,g.mg/100,g.neg,g.loss,g.off,g.offLoss]),[null,'#,##0','#,##0','#,##0.00',M,'0.0%',M,'0.0%','#,##0',M,'#,##0',M],[34,9,9,12,16,12,16,9,12,16,12,16],name));
- {const D=planData().list.sort((a,b)=>(b.f==='s'?-2:isFinite(b.gT)?b.gT:-1)-(a.f==='s'?-2:isFinite(a.gT)?a.gT:-1));if(D.length)mk(['Curva','Código','Descrição','Grupo','Fornecedor','Departamento','Comprador','Qtde','Preço atual','Preço de equilíbrio','Preço p/ meta','Aumento p/ meta','Margem sistema','Ganho p/ empate','Ganho p/ meta','Em oferta','Ação sugerida'],D.map(x=>[x.abc,x.code,x.desc,x.grp,x.sup,x.r.depto||'',x.r.comp||'',x.qty,x.p,x.pbe,isFinite(x.pt)?x.pt:'',isFinite(x.up)?x.up:'',x.mg/100,x.gBE,isFinite(x.gT)?x.gT:'',x.offer?'Sim':'Não',x.act]),[null,null,null,null,null,null,null,'#,##0.00',M,M,M,'0.0%','0.0%',M,M,null,null],[8,12,42,24,30,16,20,10,13,15,13,13,13,15,15,10,50],'Plano de preços')}
+ {const D=planData().list.sort((a,b)=>(b.f==='s'?-2:isFinite(b.gT)?b.gT:-1)-(a.f==='s'?-2:isFinite(a.gT)?a.gT:-1));if(D.length)mk(['Marcado','Curva','Código','Descrição','Grupo','Fornecedor','Departamento','Comprador','Qtde','Preço atual','Preço de equilíbrio','Preço p/ meta (sugerido)','Preço novo','Aumento (preço novo)','Margem atual (sistema)','Margem nova','Ganho p/ empate','Ganho (preço novo)','Em oferta','Ação sugerida'],D.map(x=>[planSel.has(pk(x.code))?'Sim':'',x.abc,x.code,x.desc,x.grp,x.sup,x.r.depto||'',x.r.comp||'',x.qty,x.p,x.pbe,isFinite(x.pt)?x.pt:'',x.pn==null?'':x.pn,x.upn==null?'':x.upn,x.mg/100,x.mn==null?'':x.mn/100,x.gBE,isFinite(x.gN)?x.gN:'',x.offer?'Sim':'Não',x.act]),[null,null,null,null,null,null,null,null,'#,##0.00',M,M,M,M,'0.0%','0.0%','0.0%',M,M,null,null],[9,8,12,42,24,30,16,20,10,13,15,15,13,13,13,13,15,15,10,50],'Plano de preços')}
  mk(['Código','Descrição','Grupo','Fornecedor','Curva (faturamento)','% acum. faturamento','Curva (lucro)','% acum. lucro','Curva (quantidade)','% acum. quantidade','Qtde','Faturamento','Lucro','Margem'],[...rows].sort((a,b)=>b.rev-a.rev).map(r=>[r.code,r.desc,r.grp||'',r.sup||'',r.abc_rev,r.cum_rev/100,r.abc_profit,r.cum_profit/100,r.abc_qty,r.cum_qty/100,r.qty,r.rev,r.profit,r.margin/100]),[null,null,null,null,null,'0.0%',null,'0.0%',null,'0.0%','#,##0.00',M,M,'0.0%'],[12,42,24,30,12,12,12,12,12,12,12,16,16,9],'Curva ABC');
 }
 ['grp','abc','plan'].forEach(id=>$(id+'Head').addEventListener('click',e=>{const th=e.target.closest('th[data-c]');if(!th)return;const st=SORTST[id]||(SORTST[id]={c:-1,d:1}),c=+th.dataset.c;
  if(st.c===c){if(st.d===1)st.d=-1;else{st.c=-1;st.d=1}}else{st.c=c;st.d=1}({grp:renderGrp,abc:renderAbc,plan:renderPlan})[id]()}));
 $('grpBody').addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!a)return;e.preventDefault();$('search').value=decodeURIComponent(a.dataset.g);current=0;hsort=null;renderTabs();render();$('tabs').scrollIntoView({behavior:'smooth'})});
 $('abcMore').addEventListener('click',e=>{const b=e.target.closest('[data-more]');if(!b)return;abcLim=b.dataset.more==='all'?1e9:abcLim+500;renderAbc(true)});
-$('planbox').addEventListener('toggle',()=>renderPlan());['planM','planF','planC'].forEach(id=>$(id).addEventListener('change',()=>renderPlan()));
+$('planbox').addEventListener('toggle',()=>renderPlan());['planM','planF','planC','planOf','planVol'].forEach(id=>$(id).addEventListener('change',()=>renderPlan()));
+$('planBody').addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.k)return;const k=decodeURIComponent(t.dataset.k);
+ if(t.classList.contains('ped')){const v=cleanNum(t.value);if(t.value===''||!(v>0))planEd.delete(k);else planEd.set(k,Math.round(v*100)/100);renderPlan(true)}
+ else if(t.classList.contains('psel')){if(t.checked)planSel.add(k);else planSel.delete(k);renderPlan(true)}});
+$('planMark').addEventListener('click',()=>{if(!rows.length)return;const n=Math.max(1,Math.round(P('planMarkN'))||30);planFiltered(planData()).filter(x=>x.f!=='s'&&isFinite(x.gT)).sort((a,b)=>b.gT-a.gT).slice(0,n).forEach(x=>planSel.add(pk(x.code)));renderPlan(true)});
+$('planClr').addEventListener('click',()=>{planSel.clear();renderPlan(true)});
+$('planReset').addEventListener('click',()=>{planEd.clear();renderPlan(true)});
 $('planMore').addEventListener('click',e=>{const b=e.target.closest('[data-more]');if(!b)return;planLim=b.dataset.more==='all'?1e9:planLim+300;renderPlan(true)});
 $('grpbox').addEventListener('toggle',renderGrp);$('abcbox').addEventListener('toggle',()=>renderAbc());
 $('grpBy').addEventListener('change',()=>{SORTST.grp={c:4,d:-1};renderGrp()});$('grpQ').addEventListener('input',renderGrp);
@@ -696,7 +706,13 @@ async function saveWb(wb,name){const dl=await getDl();if(!dl){XLSX.writeFile(wb,
 async function saveText(name,text){const dl=await getDl();if(dl){try{await dl.save({filename:name,data:text})}catch(e){dlErr(e)}return}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));a.download=name;a.click()}
 let encName='';
-let planLim=200;
+let planLim=200;const planEd=new Map(),planSel=new Set(),pk=c=>ncode(c);
+function planCalc(x){
+ const e=planEd.get(pk(x.code)),eps=Math.max(0,Math.min(100,P('planVol')))/100;
+ x.edited=e!=null;x.pn=e!=null?e:(isFinite(x.pt)?Math.round(x.pt*100)/100:null);
+ if(x.pn==null||!(x.pn>0)){x.upn=null;x.mn=null;x.gN=NaN;return}
+ x.upn=x.pn/x.p-1;x.mn=(x.pn*x.d0-x.c)/x.pn*100;x.gN=x.qty*(1-eps)*(x.pn*x.d0-x.c)-x.r.profitErp;
+}
 function planData(){
  const m=P('planM')/100,list=[];let semCt=0,tP=0,tR=0;
  rows.forEach(r=>{
@@ -707,17 +723,32 @@ function planData(){
   const pbe=c/d0,pt=dT>0.02?c/dT:NaN,up=isFinite(pt)?pt/p-1:Infinity,gBE=Math.max(0,r.qty*(pbe-p)*d0),gT=isFinite(pt)?r.qty*(pt-p)*d0:NaN;
   const sus=mg<-0.5||up>1,f=sus?'s':up<=.05?'a':up<=.10?'b':'c';
   const act=sus?'Verificar cadastro/unidade antes de mexer no preço':r.offer&&r.profitOff<0?'Rever ou retirar da oferta':f==='a'?'Reajustar preço':f==='b'?'Reajustar em etapas e checar a concorrência':(r.abc==='A'?'Renegociar custo com o fornecedor ou reposicionar preço':'Avaliar tirar do mix ou renegociar custo');
-  list.push({r,code:r.code,desc:r.desc,grp:r.grp||'',sup:r.sup||'',abc:r.abc||'',qty:r.qty,p,pbe,pt,up,mg:mg*100,gBE,gT,f,act,offer:r.offer});
+  const x={r,code:r.code,desc:r.desc,grp:r.grp||'',sup:r.sup||'',abc:r.abc||'',qty:r.qty,p,c,d0,pbe,pt,up,mg:mg*100,gBE,gT,f,act,offer:r.offer};planCalc(x);list.push(x);
  });
  return{list,semCt,tP,tR};
 }
-const PCOLS=[{h:'Curva',v:x=>x.abc},{h:'Código',l:1,v:x=>String(x.code)},{h:'Descrição',l:1,v:x=>x.desc,f:x=>esc(x.desc)+(x.offer?'<span class="badge">Em Oferta</span>':'')},{h:'Grupo',l:1,v:x=>x.grp,f:x=>esc(x.grp)},{h:'Fornecedor',l:1,v:x=>x.sup,f:x=>esc(x.sup)},{h:'Departamento',l:1,v:x=>x.r.depto||'',f:x=>esc(x.r.depto||'')},{h:'Comprador',l:1,v:x=>x.r.comp||'',f:x=>esc(x.r.comp||'')},{h:'Qtde',v:x=>x.qty,f:x=>num(x.qty)},{h:'Preço atual',v:x=>x.p,f:x=>money(x.p)},{h:'Preço de equilíbrio',v:x=>x.pbe,f:x=>money(x.pbe)},{h:'Preço p/ meta',v:x=>isFinite(x.pt)?x.pt:1e9,f:x=>isFinite(x.pt)?money(x.pt):'—'},{h:'Aumento p/ meta',v:x=>isFinite(x.up)?x.up:1e9,f:x=>isFinite(x.up)?'+'+pct(x.up*100):'—',k:x=>x.up>.1?'bad':x.up>.05?'warn':'good'},{h:'Margem sistema',v:x=>x.mg,f:x=>pct(x.mg),k:x=>x.mg<0?'bad':'warn'},{h:'Ganho p/ empate',v:x=>x.gBE,f:x=>money(x.gBE)},{h:'Ganho p/ meta',v:x=>x.f==='s'?-2:isFinite(x.gT)?x.gT:-1,f:x=>isFinite(x.gT)?money(x.gT):'—'},{h:'Ação sugerida',l:1,v:x=>x.act}];
+function planFiltered(D){const F=$('planF').value,C=$('planC').value,O=$('planOf').value;
+ return D.list.filter(x=>(!F||x.f===F)&&(!C||x.abc===C)&&(!O||(O==='no'?!x.offer:x.offer)))}
+const PCOLS=[{h:'Incluir',v:x=>planSel.has(pk(x.code))?1:0,f:x=>`<input type="checkbox" class="psel" data-k="${encodeURIComponent(pk(x.code))}" ${planSel.has(pk(x.code))?'checked':''}>`},
+ {h:'Curva',v:x=>x.abc},{h:'Código',l:1,v:x=>String(x.code)},{h:'Descrição',l:1,v:x=>x.desc,f:x=>esc(x.desc)+(x.offer?'<span class="badge">Em Oferta</span>':'')},{h:'Grupo',l:1,v:x=>x.grp,f:x=>esc(x.grp)},{h:'Fornecedor',l:1,v:x=>x.sup,f:x=>esc(x.sup)},{h:'Departamento',l:1,v:x=>x.r.depto||'',f:x=>esc(x.r.depto||'')},{h:'Comprador',l:1,v:x=>x.r.comp||'',f:x=>esc(x.r.comp||'')},
+ {h:'Qtde',v:x=>x.qty,f:x=>num(x.qty)},{h:'Preço atual',v:x=>x.p,f:x=>money(x.p)},{h:'Preço de equilíbrio',v:x=>x.pbe,f:x=>money(x.pbe)},
+ {h:'Preço p/ meta (sugerido)',v:x=>isFinite(x.pt)?x.pt:1e9,f:x=>isFinite(x.pt)?money(x.pt):'—'},
+ {h:'Ganho p/ meta (sugerido)',v:x=>x.f==='s'?-2:isFinite(x.gT)?x.gT:-1,f:x=>isFinite(x.gT)?money(x.gT):'—'},
+ {h:'Preço novo (editável)',v:x=>x.pn==null?-1:x.pn,f:x=>`<input type="number" step="0.01" min="0" class="ped" data-k="${encodeURIComponent(pk(x.code))}" value="${x.pn==null?'':x.pn.toFixed(2)}" style="width:92px;height:30px;${x.edited?'border-color:#2563eb;background:#eaf2ff':''}">`},
+ {h:'Aumento (preço novo)',v:x=>x.upn==null?-1e9:x.upn,f:x=>x.upn==null?'—':(x.upn>=0?'+':'')+pct(x.upn*100),k:x=>x.upn==null?'':x.upn>.1?'bad':x.upn>.05?'warn':'good'},
+ {h:'Margem atual (sistema)',v:x=>x.mg,f:x=>pct(x.mg),k:x=>x.mg<0?'bad':'warn'},
+ {h:'Margem nova',v:x=>x.mn==null?-1e9:x.mn,f:x=>x.mn==null?'—':pct(x.mn),k:x=>x.mn==null?'':x.mn<0?'bad':x.mn<P('planM')?'warn':'good'},
+ {h:'Ganho p/ empate',v:x=>x.gBE,f:x=>money(x.gBE)},
+ {h:'Ganho (preço novo)',v:x=>x.f==='s'?-2:isFinite(x.gN)?x.gN:-1,f:x=>isFinite(x.gN)?money(x.gN):'—',k:x=>isFinite(x.gN)?(x.gN<0?'bad':'good'):''},
+ {h:'Ação sugerida',l:1,v:x=>x.act}];
 function renderPlan(keep){
  if(!$('planbox').open||!rows.length)return;if(keep!==true)planLim=200;
- const D=planData(),F=$('planF').value,C=$('planC').value,L=D.list.filter(x=>(!F||x.f===F)&&(!C||x.abc===C));
- const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),all=D.list,n=k=>all.filter(x=>x.f===k).length,gT=sum(all,x=>x.f!=='s'&&isFinite(x.gT)?x.gT:0),gB=sum(all,x=>x.f!=='s'?x.gBE:0);
- $('planNote').textContent=`Itens abaixo da margem alvo, calculados com o Ct Compra e os custos de venda do próprio item (ICMS de saída e custo operacional, proporcionais ao preço), independentemente do campo "Custo usado". Ganho a quantidades constantes; os totais de ganho não incluem os itens de "Verificar cadastro" (provável erro de unidade ou de cadastro), que ficam no fim da lista.`+(D.semCt?` ${D.semCt} itens sem Ct Compra no arquivo foram ignorados (históricos salvos antes dessa coluna precisam ser salvos de novo).`:'');
- $('planKpis').innerHTML=[['Itens no plano',num(all.length)],['Até 5% | 5–10% | acima de 10%',`${n('a')} | ${n('b')} | ${n('c')}`],['Verificar cadastro',num(n('s'))],['Ganho p/ empate (R$)',money(gB)],['Ganho p/ meta (R$)',money(gT)],['Margem sistema: hoje → com a meta',pct(D.tR?D.tP/D.tR*100:0)+' → '+pct(D.tR?(D.tP+gT)/D.tR*100:0)]].map(a=>`<div class="kpi"><small>${a[0]}</small><b style="font-size:17px">${a[1]}</b></div>`).join('');
+ const D=planData(),L=planFiltered(D),sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),O=$('planOf').value,all=D.list.filter(x=>!O||(O==='no'?!x.offer:x.offer)),n=k=>all.filter(x=>x.f===k).length;
+ const gN=sum(all,x=>x.f!=='s'&&isFinite(x.gN)?x.gN:0),gB=sum(all,x=>x.f!=='s'?x.gBE:0),sel=D.list.filter(x=>planSel.has(pk(x.code))&&isFinite(x.gN)),gS=sum(sel,x=>x.gN),ed=D.list.filter(x=>x.edited).length,eps=P('planVol');
+ $('planNote').textContent=`Itens abaixo da margem alvo, calculados com o Ct Compra e os custos de venda do próprio item (ICMS de saída e custo operacional, proporcionais ao preço), independentemente do campo "Custo usado". Edite o "Preço novo" de qualquer item e veja a margem e o ganho se atualizarem (campo cinza = sugerido; azul = editado).`+(eps?` Ganho considerando queda de volume de ${pct(eps)}.`:' Ganho a quantidades constantes.')+` Os totais não incluem "Verificar cadastro" (provável erro de unidade ou cadastro), que ficam no fim da lista.`+(D.semCt?` ${D.semCt} itens sem Ct Compra no arquivo foram ignorados.`:'');
+ const K=[['Itens no plano',num(all.length)],['Até 5% | 5–10% | acima de 10%',`${n('a')} | ${n('b')} | ${n('c')}`],['Verificar cadastro',num(n('s'))],['Ganho p/ empate (R$)',money(gB)],['Ganho com os preços novos (R$)'+(ed?` · ${ed} editado(s)`:''),money(gN)],['Margem sistema: hoje → com os preços novos',pct(D.tR?D.tP/D.tR*100:0)+' → '+pct(D.tR?(D.tP+gN)/D.tR*100:0)]];
+ if(planSel.size)K.push([`Só os ${sel.length} itens marcados`,`${money(gS)} · margem ${pct(D.tR?D.tP/D.tR*100:0)} → ${pct(D.tR?(D.tP+gS)/D.tR*100:0)}`]);
+ $('planKpis').innerHTML=K.map(a=>`<div class="kpi"><small>${a[0]}</small><b style="font-size:17px">${a[1]}</b></div>`).join('');
  if(!SORTST.plan)SORTST.plan={c:12,d:-1};
  const tot=tbl('plan',PCOLS,L,planLim);hideApply('plan');
  $('planMore').innerHTML=tot>planLim?`<button data-more="1">Mostrar mais 300</button> <button data-more="all">Mostrar todos (${tot})</button>`:'';
@@ -1044,8 +1075,11 @@ function rzCur(){const nm=$('rzLote').value;if(nm){const L=rzLotes();return L[nm
 $('rzType').addEventListener('change',()=>{const a=$('rzType').value==='a';$('rzA').style.display=a?'':'none';$('rzB').style.display=a?'none':'';$('rzSum').innerHTML='';$('rzHead').innerHTML=$('rzBody').innerHTML='';$('rzTxt').value='';$('rzNote').textContent=''});
 $('rzLote').addEventListener('change',()=>{const nm=$('rzLote').value;if(nm){const L=rzLotes();$('rzCodes').value=rzTxtOf(L[nm].items);$('rzName').value=nm}});
 $('rzFromPlan').addEventListener('click',()=>{if(!rows.length){alert('Carregue um relatório primeiro.');return}
- const n=Math.max(1,Math.round(P('rzN'))||30),l=planData().list.filter(x=>x.f!=='s'&&isFinite(x.gT)).sort((a,b)=>b.gT-a.gT).slice(0,n);
- $('rzLote').value='';$('rzCodes').value=rzTxtOf(l.map(x=>({code:x.code,pn:Math.round(x.pt*100)/100})));$('rzNote').textContent=`${l.length} itens do plano preenchidos (com o preço sugerido). Ajuste a lista se precisar e salve o lote.`});
+ const D=planData(),n=Math.max(1,Math.round(P('rzN'))||30),marked=D.list.filter(x=>planSel.has(pk(x.code)));
+ const l=marked.length?marked:planFiltered(D).filter(x=>x.f!=='s'&&isFinite(x.gT)).sort((a,b)=>b.gT-a.gT).slice(0,n);
+ $('rzLote').value='';$('rzCodes').value=rzTxtOf(l.map(x=>({code:x.code,pn:x.pn||0})));
+ $('rzNote').textContent=(marked.length?`${l.length} itens marcados no Plano de Ação preenchidos`:`${l.length} itens de maior ganho do Plano de Ação (filtro atual) preenchidos`)+', com o "Preço novo" de cada um. Ajuste a lista se precisar e salve o lote.'});
+$('rzOpenPlan').addEventListener('click',()=>{$('planbox').open=true;renderPlan();$('planbox').scrollIntoView({behavior:'smooth'})});
 $('rzSave').addEventListener('click',()=>{const it=rzParse($('rzCodes').value),nm=$('rzName').value.trim();if(!it.length){alert('Digite ou cole os códigos do lote.');return}if(!nm){alert('Dê um nome ao lote.');return}
  const L=rzLotes();L[nm]={items:it,criado:new Date().toISOString()};rzStore(L);rzFill();$('rzLote').value=nm;$('rzNote').textContent=`Lote "${nm}" salvo neste navegador (${it.length} itens).`});
 $('rzDel').addEventListener('click',()=>{const nm=$('rzLote').value;if(!nm)return;if(!confirm('Excluir o lote "'+nm+'"?'))return;const L=rzLotes();delete L[nm];rzStore(L);rzFill();$('rzCodes').value='';$('rzName').value=''});
