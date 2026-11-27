@@ -31,7 +31,7 @@ th[data-c]{cursor:pointer;user-select:none}th[data-c]:hover{background:#eef2f6}t
 </style>
 </head>
 <body>
-<header><h1>Diagnóstico de Itens</h1><p>Cada item aparece em uma única análise, seguindo a hierarquia: Prejuízo → Margem → Preço/Giro → Baixo giro → Oportunidade.</p><p style="margin-top:6px;font-size:11px;color:#94a3b8">Versão de 13/11/2026 · plano de preços editável</p></header>
+<header><h1>Diagnóstico de Itens</h1><p>Cada item aparece em uma única análise, seguindo a hierarquia: Prejuízo → Margem → Preço/Giro → Baixo giro → Oportunidade.</p><p style="margin-top:6px;font-size:11px;color:#94a3b8">Versão de 25/11/2026 · exportar plano e faixas</p></header>
 <main>
 <div class="card">
   <div class="controls">
@@ -119,11 +119,12 @@ th[data-c]{cursor:pointer;user-select:none}th[data-c]:hover{background:#eef2f6}t
 <details class="card" id="planbox"><summary style="cursor:pointer;font-weight:700;font-size:16px">🎯 Plano de Ação de Preços</summary>
  <div class="controls" style="margin-top:14px">
   <div class="field"><label>Margem alvo (%) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Margem do sistema (lucro depois do custo de compra, do ICMS de saída e do custo operacional) que cada item deve atingir. Preço de equilíbrio = Ct Compra ÷ (1 − custos de venda do item). Preço p/ meta = Ct Compra ÷ (1 − custos de venda − margem alvo). Os custos de venda do item são (CMV − Ct Compra) ÷ Valor. O ganho considera a mesma quantidade vendida.">i</span></label><input id="planM" type="number" value="5" step=".5"></div>
-  <div class="field"><label>Faixa de aumento</label><select id="planF"><option value="">Todas</option><option value="a">Até 5%</option><option value="b">De 5% a 10%</option><option value="c">Acima de 10%</option><option value="s">Verificar cadastro</option></select></div>
+  <div class="field"><label>Faixa de aumento <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Faixa de aumento é quanto o preço atual precisa subir para o item chegar à margem alvo: Preço p/ meta ÷ Preço atual − 1. Ex.: preço atual R$ 10,00 e preço p/ meta R$ 10,80 = +8%, faixa De 5% a 10%. Até 5%: ajuste simples. De 5% a 10%: subir em etapas e checar a concorrência. Acima de 10%: a margem está longe da meta, renegocie o custo ou avalie tirar do mix. Verificar cadastro: margem pior que −50% ou aumento acima de 100%, provável erro de unidade ou cadastro. A faixa usa o preço sugerido, não o que você editou.">i</span></label><select id="planF"><option value="">Todas</option><option value="a">Até 5%</option><option value="b">De 5% a 10%</option><option value="c">Acima de 10%</option><option value="s">Verificar cadastro</option></select></div>
   <div class="field"><label>Curva (faturamento)</label><select id="planC"><option value="">Todas</option><option>A</option><option>B</option><option>C</option></select></div><div class="field"><label>Itens em oferta <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Itens em oferta no período têm preço médio mais baixo por causa da promoção. Escolha 'Só itens fora de oferta' para trabalhar o preço regular sem essa distorção.">i</span></label><select id="planOf"><option value="">Todos os itens</option><option value="no">Só itens fora de oferta</option><option value="yes">Só itens em oferta</option></select></div>
   <div class="field"><label>Queda de volume (%) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Quanto você espera vender a menos depois do aumento. Com 0% o ganho considera as mesmas quantidades. Com 10%, mostra como fica se vender 10% menos.">i</span></label><input id="planVol" type="number" value="0" min="0" max="100" step="1" style="width:90px"></div>
+  <div class="field"><label>Quantidade de itens <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Limita o plano aos N itens de maior ganho (depois dos filtros). Deixe vazio para ver todos. Os totais da seleção, a exportação e o lote passam a considerar só esses itens.">i</span></label><input id="planTop" type="number" min="1" placeholder="todos" style="width:90px"></div>
   <div class="field"><label>Marcar os N de maior ganho</label><input id="planMarkN" type="number" value="30" min="1" style="width:90px"></div>
-  <button id="planMark">Marcar</button><button id="planClr">Limpar marcados</button><button id="planReset">Voltar aos preços sugeridos</button>
+  <button id="planMark">Marcar</button><button id="planClr">Limpar marcados</button><button id="planReset">Voltar aos preços sugeridos</button><button class="primary" id="planXls">Exportar plano (Excel)</button><button id="planCsv">Exportar (CSV)</button><button id="planXlsSel">Exportar só os marcados</button>
   <div class="field colwrap" style="position:relative"><label>&nbsp;</label><button id="planColBtn">Colunas ▾</button><div class="colpanel" id="planColPanel"></div></div>
  </div>
  <p class="note" id="planNote"></p><div class="kpis" id="planKpis" style="margin-top:12px"></div>
@@ -679,14 +680,14 @@ function addAnalysisSheets(wb){
   for(let i=1;i<=b.length;i++)f.forEach((z,k)=>{const c=ws[XLSX.utils.encode_cell({r:i,c:k})];if(z&&c)c.z=z});XLSX.utils.book_append_sheet(wb,ws,name)};
  [['grp','Grupos','Grupo'],['sup','Fornecedores','Fornecedor'],...(BASE.n?[['depto','Departamentos','Departamento'],['dpto','DPTO','DPTO'],['comp','Compradores','Comprador']]:[])].forEach(([by,name,lab])=>mk([lab,'Itens','Itens A','Qtde','Faturamento','% do faturamento','Lucro','Margem','Itens em prejuízo','Perda com prejuízo','Itens em oferta','Perda em ofertas'],
   grpData(by).sort((a,b)=>b.rev-a.rev).map(g=>[g.n,g.it,g.A,g.qty,g.rev,g.sh/100,g.pr,g.mg/100,g.neg,g.loss,g.off,g.offLoss]),[null,'#,##0','#,##0','#,##0.00',M,'0.0%',M,'0.0%','#,##0',M,'#,##0',M],[34,9,9,12,16,12,16,9,12,16,12,16],name));
- {const D=planData().list.sort((a,b)=>(b.f==='s'?-2:isFinite(b.gT)?b.gT:-1)-(a.f==='s'?-2:isFinite(a.gT)?a.gT:-1));if(D.length)mk(['Marcado','Curva','Código','Descrição','Grupo','Fornecedor','Departamento','Comprador','Qtde','Preço atual','Preço de equilíbrio','Preço p/ meta (sugerido)','Preço novo','Aumento (preço novo)','Margem atual (sistema)','Margem nova','Ganho p/ empate','Ganho (preço novo)','Em oferta','Ação sugerida'],D.map(x=>[planSel.has(pk(x.code))?'Sim':'',x.abc,x.code,x.desc,x.grp,x.sup,x.r.depto||'',x.r.comp||'',x.qty,x.p,x.pbe,isFinite(x.pt)?x.pt:'',x.pn==null?'':x.pn,x.upn==null?'':x.upn,x.mg/100,x.mn==null?'':x.mn/100,x.gBE,isFinite(x.gN)?x.gN:'',x.offer?'Sim':'Não',x.act]),[null,null,null,null,null,null,null,null,'#,##0.00',M,M,M,M,'0.0%','0.0%','0.0%',M,M,null,null],[9,8,12,42,24,30,16,20,10,13,15,15,13,13,13,13,15,15,10,50],'Plano de preços')}
+ {const D=planData().list.sort((a,b)=>gTkey(b)-gTkey(a));if(D.length){const sd=planSheetData(D);mk(sd.head,sd.rows,sd.fm,sd.w,'Plano de preços')}}
  mk(['Código','Descrição','Grupo','Fornecedor','Curva (faturamento)','% acum. faturamento','Curva (lucro)','% acum. lucro','Curva (quantidade)','% acum. quantidade','Qtde','Faturamento','Lucro','Margem'],[...rows].sort((a,b)=>b.rev-a.rev).map(r=>[r.code,r.desc,r.grp||'',r.sup||'',r.abc_rev,r.cum_rev/100,r.abc_profit,r.cum_profit/100,r.abc_qty,r.cum_qty/100,r.qty,r.rev,r.profit,r.margin/100]),[null,null,null,null,null,'0.0%',null,'0.0%',null,'0.0%','#,##0.00',M,M,'0.0%'],[12,42,24,30,12,12,12,12,12,12,12,16,16,9],'Curva ABC');
 }
 ['grp','abc','plan'].forEach(id=>$(id+'Head').addEventListener('click',e=>{const th=e.target.closest('th[data-c]');if(!th)return;const st=SORTST[id]||(SORTST[id]={c:-1,d:1}),c=+th.dataset.c;
  if(st.c===c){if(st.d===1)st.d=-1;else{st.c=-1;st.d=1}}else{st.c=c;st.d=1}({grp:renderGrp,abc:renderAbc,plan:renderPlan})[id]()}));
 $('grpBody').addEventListener('click',e=>{const a=e.target.closest('a[data-g]');if(!a)return;e.preventDefault();$('search').value=decodeURIComponent(a.dataset.g);current=0;hsort=null;renderTabs();render();$('tabs').scrollIntoView({behavior:'smooth'})});
 $('abcMore').addEventListener('click',e=>{const b=e.target.closest('[data-more]');if(!b)return;abcLim=b.dataset.more==='all'?1e9:abcLim+500;renderAbc(true)});
-$('planbox').addEventListener('toggle',()=>renderPlan());['planM','planF','planC','planOf','planVol'].forEach(id=>$(id).addEventListener('change',()=>renderPlan()));
+$('planbox').addEventListener('toggle',()=>renderPlan());['planM','planF','planC','planOf','planVol','planTop'].forEach(id=>$(id).addEventListener('change',()=>renderPlan()));
 $('planBody').addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.k)return;const k=decodeURIComponent(t.dataset.k);
  if(t.classList.contains('ped')){const v=cleanNum(t.value);if(t.value===''||!(v>0))planEd.delete(k);else planEd.set(k,Math.round(v*100)/100);renderPlan(true)}
  else if(t.classList.contains('psel')){if(t.checked)planSel.add(k);else planSel.delete(k);renderPlan(true)}});
@@ -727,13 +728,17 @@ function planData(){
  });
  return{list,semCt,tP,tR};
 }
-function planFiltered(D){const F=$('planF').value,C=$('planC').value,O=$('planOf').value;
- return D.list.filter(x=>(!F||x.f===F)&&(!C||x.abc===C)&&(!O||(O==='no'?!x.offer:x.offer)))}
+const fxN={a:'Até 5%',b:'De 5% a 10%',c:'Acima de 10%',s:'Verificar cadastro'};
+const gTkey=x=>x.f==='s'?-2:isFinite(x.gT)?x.gT:-1;
+function planFiltered(D){const F=$('planF').value,C=$('planC').value,O=$('planOf').value,N=Math.round(P('planTop'));
+ let L=D.list.filter(x=>(!F||x.f===F)&&(!C||x.abc===C)&&(!O||(O==='no'?!x.offer:x.offer)));
+ if(N>0)L=[...L].sort((a,b)=>gTkey(b)-gTkey(a)).slice(0,N);return L}
 const PCOLS=[{h:'Incluir',v:x=>planSel.has(pk(x.code))?1:0,f:x=>`<input type="checkbox" class="psel" data-k="${encodeURIComponent(pk(x.code))}" ${planSel.has(pk(x.code))?'checked':''}>`},
  {h:'Curva',v:x=>x.abc},{h:'Código',l:1,v:x=>String(x.code)},{h:'Descrição',l:1,v:x=>x.desc,f:x=>esc(x.desc)+(x.offer?'<span class="badge">Em Oferta</span>':'')},{h:'Grupo',l:1,v:x=>x.grp,f:x=>esc(x.grp)},{h:'Fornecedor',l:1,v:x=>x.sup,f:x=>esc(x.sup)},{h:'Departamento',l:1,v:x=>x.r.depto||'',f:x=>esc(x.r.depto||'')},{h:'Comprador',l:1,v:x=>x.r.comp||'',f:x=>esc(x.r.comp||'')},
  {h:'Qtde',v:x=>x.qty,f:x=>num(x.qty)},{h:'Preço atual',v:x=>x.p,f:x=>money(x.p)},{h:'Preço de equilíbrio',v:x=>x.pbe,f:x=>money(x.pbe)},
  {h:'Preço p/ meta (sugerido)',v:x=>isFinite(x.pt)?x.pt:1e9,f:x=>isFinite(x.pt)?money(x.pt):'—'},
  {h:'Ganho p/ meta (sugerido)',v:x=>x.f==='s'?-2:isFinite(x.gT)?x.gT:-1,f:x=>isFinite(x.gT)?money(x.gT):'—'},
+ {h:'Aumento p/ meta (sugerido)',v:x=>isFinite(x.up)?x.up:1e9,f:x=>isFinite(x.up)?'+'+pct(x.up*100):'—'},{h:'Faixa',v:x=>x.f,f:x=>fxN[x.f]},
  {h:'Preço novo (editável)',v:x=>x.pn==null?-1:x.pn,f:x=>`<input type="number" step="0.01" min="0" class="ped" data-k="${encodeURIComponent(pk(x.code))}" value="${x.pn==null?'':x.pn.toFixed(2)}" style="width:92px;height:30px;${x.edited?'border-color:#2563eb;background:#eaf2ff':''}">`},
  {h:'Aumento (preço novo)',v:x=>x.upn==null?-1e9:x.upn,f:x=>x.upn==null?'—':(x.upn>=0?'+':'')+pct(x.upn*100),k:x=>x.upn==null?'':x.upn>.1?'bad':x.upn>.05?'warn':'good'},
  {h:'Margem atual (sistema)',v:x=>x.mg,f:x=>pct(x.mg),k:x=>x.mg<0?'bad':'warn'},
@@ -741,12 +746,35 @@ const PCOLS=[{h:'Incluir',v:x=>planSel.has(pk(x.code))?1:0,f:x=>`<input type="ch
  {h:'Ganho p/ empate',v:x=>x.gBE,f:x=>money(x.gBE)},
  {h:'Ganho (preço novo)',v:x=>x.f==='s'?-2:isFinite(x.gN)?x.gN:-1,f:x=>isFinite(x.gN)?money(x.gN):'—',k:x=>isFinite(x.gN)?(x.gN<0?'bad':'good'):''},
  {h:'Ação sugerida',l:1,v:x=>x.act}];
+function planSheetData(list){
+ const M='"R$" #,##0.00',head=['Marcado','Curva','Código','Descrição','Grupo','Fornecedor','Departamento','Comprador','Qtde','Preço atual','Preço de equilíbrio','Preço p/ meta (sugerido)','Aumento p/ meta (sugerido)','Faixa','Ganho p/ meta (sugerido)','Preço novo','Aumento (preço novo)','Margem atual (sistema)','Margem nova','Ganho p/ empate','Ganho (preço novo)','Em oferta','Estoque','Cobertura (dias)','Ação sugerida'];
+ const rowsX=list.map(x=>{const c=covDias(x.r);return[planSel.has(pk(x.code))?'Sim':'',x.abc,x.code,x.desc,x.grp,x.sup,x.r.depto||'',x.r.comp||'',x.qty,x.p,x.pbe,isFinite(x.pt)?x.pt:'',isFinite(x.up)?x.up:'',fxN[x.f],isFinite(x.gT)?x.gT:'',x.pn==null?'':x.pn,x.upn==null?'':x.upn,x.mg/100,x.mn==null?'':x.mn/100,x.gBE,isFinite(x.gN)?x.gN:'',x.offer?'Sim':'Não',x.r.estoque==null?'':x.r.estoque,c==null?'':Math.round(c*10)/10,x.act]});
+ return{head,rows:rowsX,fm:[null,null,null,null,null,null,null,null,'#,##0.00',M,M,M,'0.0%',null,M,M,'0.0%','0.0%','0.0%',M,M,null,'#,##0.00','0.0',null],w:[9,8,12,42,24,30,16,20,10,13,15,15,13,16,15,13,13,13,13,15,15,10,11,12,50]};
+}
+function expPlan(onlySel,kind){
+ if(!rows.length){alert('Carregue um relatório primeiro.');return}
+ const D=planData(),L=(onlySel?D.list.filter(x=>planSel.has(pk(x.code))):planFiltered(D)).sort((a,b)=>gTkey(b)-gTkey(a));
+ if(!L.length){alert(onlySel?'Nenhum item marcado.':'Nenhum item no plano com os filtros atuais.');return}
+ const sd=planSheetData(L);
+ if(kind==='csv'){const f=v=>typeof v==='number'?v.toFixed(4).replace('.',','):'"'+String(v).replace(/"/g,'""')+'"';
+  saveText('plano_de_precos.csv','\ufeff'+[sd.head.map(h=>'"'+h+'"').join(';'),...sd.rows.map(r=>r.map(f).join(';'))].join('\r\n'));return}
+ const ok=L.filter(x=>x.f!=='s'),gN=ok.reduce((a,x)=>a+(isFinite(x.gN)?x.gN:0),0),gB=ok.reduce((a,x)=>a+x.gBE,0),mg0=D.tR?D.tP/D.tR*100:0;
+ const info=[['Plano de Ação de Preços'],[(storeSel()?'Loja: '+storeSel():'Todas as lojas')+' · '+(mode()===2&&$('dayf').value?'Dia '+fmtD($('dayf').value):mode()===2?'Período '+$('aFrom').value+' a '+$('aTo').value:'Relatório carregado')],[],
+  ['Margem alvo (%)',P('planM')],['Queda de volume assumida (%)',P('planVol')],['Faixa de aumento',$('planF').value?fxN[$('planF').value]:'Todas'],['Curva',$('planC').value||'Todas'],['Itens em oferta',{'':'Todos',no:'Só fora de oferta',yes:'Só em oferta'}[$('planOf').value]],['Quantidade de itens',Math.round(P('planTop'))>0?Math.round(P('planTop')):'Todos'],['Exportação',onlySel?'Só os marcados':'Seleção atual'],[],
+  ['Itens exportados',L.length],['Itens com preço editado',L.filter(x=>x.edited).length],['Ganho p/ empate (R$)',Math.round(gB*100)/100],['Ganho com os preços novos (R$)',Math.round(gN*100)/100],['Margem sistema hoje (%)',Math.round(mg0*100)/100],['Margem sistema com a seleção (%)',Math.round((D.tR?(D.tP+gN)/D.tR*100:0)*100)/100],[],
+  ['Faixas de aumento'],['Até 5%','Ajuste simples: aumento necessário de até 5% para chegar à meta'],['De 5% a 10%','Subir em etapas e checar a concorrência'],['Acima de 10%','Margem longe da meta: renegociar custo ou avaliar tirar do mix'],['Verificar cadastro','Margem pior que −50% ou aumento acima de 100%: provável erro de unidade ou cadastro (fora dos totais)']];
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([sd.head,...sd.rows]);ws['!cols']=sd.w.map(x=>({wch:x}));ws['!autofilter']={ref:ws['!ref']};
+ for(let i=1;i<=sd.rows.length;i++)sd.fm.forEach((z,k)=>{const c=ws[XLSX.utils.encode_cell({r:i,c:k})];if(z&&c&&c.v!=='')c.z=z});
+ XLSX.utils.book_append_sheet(wb,ws,'Plano de preços');const w2=XLSX.utils.aoa_to_sheet(info);w2['!cols']=[{wch:36},{wch:70}];XLSX.utils.book_append_sheet(wb,w2,'Resumo');
+ saveWb(wb,'plano_de_precos.xlsx');
+}
+$('planXls').addEventListener('click',()=>expPlan(false,'xlsx'));$('planCsv').addEventListener('click',()=>expPlan(false,'csv'));$('planXlsSel').addEventListener('click',()=>expPlan(true,'xlsx'));
 function renderPlan(keep){
  if(!$('planbox').open||!rows.length)return;if(keep!==true)planLim=200;
- const D=planData(),L=planFiltered(D),sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),O=$('planOf').value,all=D.list.filter(x=>!O||(O==='no'?!x.offer:x.offer)),n=k=>all.filter(x=>x.f===k).length;
- const gN=sum(all,x=>x.f!=='s'&&isFinite(x.gN)?x.gN:0),gB=sum(all,x=>x.f!=='s'?x.gBE:0),sel=D.list.filter(x=>planSel.has(pk(x.code))&&isFinite(x.gN)),gS=sum(sel,x=>x.gN),ed=D.list.filter(x=>x.edited).length,eps=P('planVol');
- $('planNote').textContent=`Itens abaixo da margem alvo, calculados com o Ct Compra e os custos de venda do próprio item (ICMS de saída e custo operacional, proporcionais ao preço), independentemente do campo "Custo usado". Edite o "Preço novo" de qualquer item e veja a margem e o ganho se atualizarem (campo cinza = sugerido; azul = editado).`+(eps?` Ganho considerando queda de volume de ${pct(eps)}.`:' Ganho a quantidades constantes.')+` Os totais não incluem "Verificar cadastro" (provável erro de unidade ou cadastro), que ficam no fim da lista.`+(D.semCt?` ${D.semCt} itens sem Ct Compra no arquivo foram ignorados.`:'');
- const K=[['Itens no plano',num(all.length)],['Até 5% | 5–10% | acima de 10%',`${n('a')} | ${n('b')} | ${n('c')}`],['Verificar cadastro',num(n('s'))],['Ganho p/ empate (R$)',money(gB)],['Ganho com os preços novos (R$)'+(ed?` · ${ed} editado(s)`:''),money(gN)],['Margem sistema: hoje → com os preços novos',pct(D.tR?D.tP/D.tR*100:0)+' → '+pct(D.tR?(D.tP+gN)/D.tR*100:0)]];
+ const D=planData(),L=planFiltered(D),sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),O=$('planOf').value,base=D.list.filter(x=>!O||(O==='no'?!x.offer:x.offer)),n=k=>base.filter(x=>x.f===k).length;
+ const ok=L.filter(x=>x.f!=='s'),gN=sum(ok,x=>isFinite(x.gN)?x.gN:0),gB=sum(ok,x=>x.gBE),sel=D.list.filter(x=>planSel.has(pk(x.code))&&isFinite(x.gN)),gS=sum(sel,x=>x.gN),ed=D.list.filter(x=>x.edited).length,eps=P('planVol');
+ $('planNote').textContent=`Itens abaixo da margem alvo, calculados com o Ct Compra e os custos de venda do próprio item (ICMS de saída e custo operacional, proporcionais ao preço), independentemente do campo "Custo usado". A faixa de aumento é quanto o preço atual precisa subir para chegar à meta (passe o mouse no ícone i do filtro). Edite o "Preço novo" de qualquer item e veja a margem e o ganho se atualizarem (azul = editado). Use "Quantidade de itens" para trabalhar só os N de maior ganho.`+(eps?` Ganho considerando queda de volume de ${pct(eps)}.`:' Ganho a quantidades constantes.')+` Os totais não incluem "Verificar cadastro".`+(D.semCt?` ${D.semCt} itens sem Ct Compra no arquivo foram ignorados.`:'');
+ const K=[['Itens no plano (todas as faixas)',num(base.length)],['Até 5% | 5–10% | acima de 10%',`${n('a')} | ${n('b')} | ${n('c')}`],['Verificar cadastro',num(n('s'))],[`Seleção atual: ${L.length} itens`,'filtros e quantidade aplicados'],['Ganho p/ empate (seleção)',money(gB)],['Ganho com os preços novos (seleção)'+(ed?` · ${ed} editado(s)`:''),money(gN)],['Margem sistema: hoje → com a seleção',pct(D.tR?D.tP/D.tR*100:0)+' → '+pct(D.tR?(D.tP+gN)/D.tR*100:0)]];
  if(planSel.size)K.push([`Só os ${sel.length} itens marcados`,`${money(gS)} · margem ${pct(D.tR?D.tP/D.tR*100:0)} → ${pct(D.tR?(D.tP+gS)/D.tR*100:0)}`]);
  $('planKpis').innerHTML=K.map(a=>`<div class="kpi"><small>${a[0]}</small><b style="font-size:17px">${a[1]}</b></div>`).join('');
  if(!SORTST.plan)SORTST.plan={c:12,d:-1};
@@ -1125,27 +1153,4 @@ function rzB(){
  const wd=d=>new Date(d+'T12:00:00').getDay(),base=md==='wd'?ds.filter(d=>d<D&&wd(d)===wd(D)).slice(-NB):ds.filter(d=>d<D).slice(-NB);
  if(!base.length)return rzMsg(md==='wd'?'Não há outro dia da mesma semana antes da oferta. Use "Dias anteriores" ou carregue mais dias.':'Não há dias carregados antes da oferta.');
  const keys=[];daily.forEach((o,k)=>{if(passB(bInfo(k.split('|')[0],'')))keys.push(k)});
- const tot=day=>{const t={rv:0,pr:0,cu:0,n:0,of:0,ofRv:0,ofPr:0};keys.forEach(k=>{const x=daily.get(k)[day];if(!x||!(x.qty>0))return;t.n++;t.rv+=x.rev;t.pr+=x.profit;t.cu+=x.cust||0;if(x.cmvOff>0){t.of++;t.ofRv+=x.cmvOff+x.profitOff;t.ofPr+=x.profitOff}});return t};
- const TD=tot(D),TB=base.map(tot),av=f=>TB.reduce((a,x)=>a+f(x),0)/TB.length;
- const rowsT=[['Faturamento',TD.rv,av(x=>x.rv),'m'],['Lucro',TD.pr,av(x=>x.pr),'m'],['Margem',TD.rv?TD.pr/TD.rv*100:0,av(x=>x.rv)?av(x=>x.pr)/av(x=>x.rv)*100:0,'p'],['Clientes (soma por item)',TD.cu,av(x=>x.cu),'n'],['Itens vendidos',TD.n,av(x=>x.n),'n'],['Itens em oferta',TD.of,av(x=>x.of),'n'],['Faturamento em oferta',TD.ofRv,av(x=>x.ofRv),'m'],['Resultado das ofertas',TD.ofPr,av(x=>x.ofPr),'m']];
- const f=(v,t)=>t==='m'?money(v):t==='p'?pct(v):num(v);
- const offK=keys.filter(k=>{const x=daily.get(k)[D];return x&&x.cmvOff>0});
- const items=offK.map(k=>{const o=daily.get(k),x=o[D],bq=base.reduce((a,d)=>a+((o[d]||{}).qty||0),0)/base.length,bl=base.reduce((a,d)=>a+((o[d]||{}).profit||0),0)/base.length,brv=base.reduce((a,d)=>a+((o[d]||{}).rev||0),0),bqt=base.reduce((a,d)=>a+((o[d]||{}).qty||0),0),up=bq>0?x.qty/bq:null;
-  let v,c;if(up==null){v='Sem venda nos dias normais (sem base)';c=''}else if(up>=1.5){v=x.profitOff>=0?'Trouxe volume e deu lucro':'Trouxe volume, mas a oferta deu prejuízo';c=x.profitOff>=0?'good':'warn'}else if(up>=1.2){v='Pouco volume extra'+(x.profitOff<0?' e com prejuízo':'');c=x.profitOff<0?'bad':''}else{v='Sem efeito no volume'+(x.profitOff<0?' e com prejuízo: retirar da próxima':'');c=x.profitOff<0?'bad':'warn'}
-  return{desc:k.split('|').slice(1).join('|'),code:k.split('|')[0],q:x.qty,bq,up,p:x.qty?x.rev/x.qty:0,bp:bqt?brv/bqt:0,l:x.profit,bl,dl:x.profit-bl,po:x.profitOff,v,c}});
- const net=items.reduce((a,r)=>a+r.dl,0);
- $('rzNote').textContent=`Dia da oferta: ${fmtD(D)} (${new Date(D+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'})}). Base: ${base.map(dm).join(', ')} (${base.length} dia(s)).`+(base.length<NB?' Poucos dias na base: o resultado é menos confiável.':'');
- $('rzSum').innerHTML=`<div class="kpis" style="margin:12px 0"><div class="kpi"><small>Itens em oferta no dia</small><b style="font-size:17px">${num(offK.length)}</b></div><div class="kpi"><small>Resultado das ofertas</small><b style="font-size:17px" class="${TD.ofPr>=0?'good':'bad'}">${rzS(TD.ofPr)}</b></div><div class="kpi"><small>Efeito dos itens em oferta vs dia normal</small><b style="font-size:17px" class="${net>=0?'good':'bad'}">${rzS(net)}</b></div><div class="kpi"><small>Lucro da loja: oferta | base</small><b style="font-size:17px">${money(TD.pr)} | ${money(av(x=>x.pr))}</b></div></div><table class="cmp"><thead><tr><th class="l"></th><th>Dia da oferta</th><th>Média da base</th><th>Variação</th></tr></thead><tbody>${rowsT.map(r=>`<tr><td class="l"><b>${r[0]}</b></td><td>${f(r[1],r[3])}</td><td>${f(r[2],r[3])}</td><td>${r[3]==='p'?`<span class="${r[1]>=r[2]?'good':'bad'}">${r[1]>=r[2]?'+':''}${num(r[1]-r[2])} p.p.</span>`:rzV(rzVar(r[2],r[1]))}</td></tr>`).join('')}</tbody></table>`;
- const cols=[{h:'Código',l:1,v:r=>String(r.code)},{h:'Descrição',l:1,v:r=>r.desc,f:r=>esc(r.desc)},{h:'Qtde no dia',v:r=>r.q,f:r=>num(r.q)},{h:'Qtde média normal',v:r=>r.bq,f:r=>num(r.bq)},{h:'Volume (×)',v:r=>r.up==null?1e9:r.up,f:r=>r.up==null?'—':num(Math.round(r.up*100)/100)+'×'},{h:'Preço oferta',v:r=>r.p,f:r=>money(r.p)},{h:'Preço normal',v:r=>r.bp,f:r=>r.bp?money(r.bp):'—'},{h:'Lucro no dia',v:r=>r.l,f:r=>money(r.l)},{h:'Lucro médio normal',v:r=>r.bl,f:r=>money(r.bl)},{h:'Δ lucro',v:r=>r.dl,f:r=>rzS(r.dl),k:r=>r.dl<0?'bad':'good'},{h:'Resultado da oferta',v:r=>r.po,f:r=>rzS(r.po),k:r=>r.po<0?'bad':'good'},{h:'Leitura',l:1,v:r=>r.v,k:r=>r.c}];
- rzLast=()=>tbl('rz',cols,items,500);if(SORTST.rz.c<0){SORTST.rz.c=10;SORTST.rz.d=1}rzLast();
- const good=items.filter(r=>r.c==='good').sort((a,b)=>b.dl-a.dl).slice(0,3),bad=items.filter(r=>r.po<0).sort((a,b)=>a.po-b.po).slice(0,3);
- $('rzTxt').value=[`Dia de oferta ${fmtD(D)}: faturamento ${money(TD.rv)} (média normal ${money(av(x=>x.rv))}), lucro ${money(TD.pr)} (média ${money(av(x=>x.pr))}), margem ${pct(TD.rv?TD.pr/TD.rv*100:0)} (normal ${pct(av(x=>x.rv)?av(x=>x.pr)/av(x=>x.rv)*100:0)}).`,
-  `Ofertas: ${offK.length} itens, resultado ${rzS(TD.ofPr)}. Efeito dos itens em oferta sobre o lucro, comparado a um dia normal: ${rzS(net)}.`,
-  good.length?`Ofertas que trouxeram volume e lucro: ${good.map(r=>`${r.desc.trim()} (${num(Math.round(r.up*10)/10)}×)`).join(', ')}.`:'',
-  bad.length?`Maiores prejuízos nas ofertas: ${bad.map(r=>`${r.desc.trim()} (${rzS(r.po)})`).join(', ')}.`:''].filter(Boolean).join('\n');
-}
-$('rzRun').addEventListener('click',()=>{if(!files.length||!daily.size){rzMsg('Carregue os relatórios primeiro.');return}if(!$('rzStart').options.length)rzFill();SORTST.rz={c:-1,d:1};$('rzType').value==='a'?rzA():rzB()});
-$('rzCopy').addEventListener('click',async()=>{const t=$('rzTxt').value;if(!t)return;try{await navigator.clipboard.writeText(t)}catch(e){$('rzTxt').select();try{document.execCommand('copy')}catch(e2){}}$('rzNote').textContent+=' Texto copiado.'});
-hInit();
-</script>
-</body></html>
+ const tot=day=>{const t={rv:0,pr:0,cu:0,n:0,of:0,ofRv:0,ofPr:0};keys.forEach(k=>{const x=daily.get(k)[day];if(!x||!(x.qty>0))return;t.n++;t.rv+=x.rev;t.pr+=x.profit;t.cu+=x.cust||0;if(x.cmvOff
