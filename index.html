@@ -31,7 +31,7 @@ th[data-c]{cursor:pointer;user-select:none}th[data-c]:hover{background:#eef2f6}t
 </style>
 </head>
 <body>
-<header><h1>Diagnóstico de Itens</h1><p>Cada item aparece em uma única análise, seguindo a hierarquia: Prejuízo → Margem → Preço/Giro → Baixo giro → Oportunidade.</p><p style="margin-top:6px;font-size:11px;color:#94a3b8">Versão de 25/11/2026 · exportar plano e faixas</p></header>
+<header><h1>Diagnóstico de Itens</h1><p>Cada item aparece em uma única análise, seguindo a hierarquia: Prejuízo → Margem → Preço/Giro → Baixo giro → Oportunidade.</p><p style="margin-top:6px;font-size:11px;color:#94a3b8">Versão de 30/11/2026 · margem diária com meta</p></header>
 <main>
 <div class="card">
   <div class="controls">
@@ -89,7 +89,9 @@ th[data-c]{cursor:pointer;user-select:none}th[data-c]:hover{background:#eef2f6}t
  <div class="field" style="margin-top:12px"><label>Observações: o que só você sabe (televendas, vencimento, quem mexeu no preço...) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="O sistema não sabe o canal da venda (ex.: televendas), data de validade, nem quem alterou o preço. Escreva aqui e isso vai no fim do resumo. Você também pode editar o texto gerado antes de copiar.">i</span></label><textarea id="sumObs" rows="3" style="width:100%;padding:8px;border:1px solid #d0d5dd;border-radius:8px;font:13px Arial"></textarea></div>
  <p class="note" id="sumMsg">Clique em "Gerar resumo". O texto abaixo é editável. Ao mudar filtros ou o dia, gere de novo.</p>
  <textarea id="sumTxt" rows="16" style="width:100%;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font:13px/1.5 Arial"></textarea></details>
-<div class="card" id="chartCard" style="display:none"></div>
+<div class="card" id="chartCard" style="display:none"><div class="controls" style="margin-bottom:10px;align-items:center"><h3 style="margin:0">Evolução diária <span class="note" id="chartCount"></span></h3>
+ <div class="field"><label>Painel do lucro</label><select id="chartMode"><option value="lucro">Lucro total (R$)</option><option value="margem">Margem ponderada (%)</option></select></div>
+ <div class="field"><label>Meta de margem (%) <span class="tip" tabindex="0" role="button" aria-label="Ajuda" data-tip="Linha tracejada no gráfico de margem. Barras verdes: dias com margem igual ou acima da meta. Barras vermelhas: dias abaixo. A margem do dia é o lucro total do dia dividido pelo faturamento do dia, com o custo escolhido em Custo usado.">i</span></label><input id="chartMeta" type="number" value="5" step=".5" style="width:80px"></div></div><div id="chartBody"></div></div>
 <div class="card">
  <div class="tabs" id="tabs"></div>
  <div class="controls">
@@ -395,20 +397,28 @@ function render(keep){if(keep!==true)lim=200;
  $('explain').textContent=(mode()===2&&$('dayf').value?`📅 Dia ${fmtD($('dayf').value)} (todos os números abaixo consideram só este dia). `:'')+`${DIAGS[current].q} Mostrando ${Math.min(lim,view.length)} de ${view.length} itens. Mediana de quantidade: ${num(med.qty)} | Mediana de faturamento: ${money(med.rev)}.`+(vm==='cmp'?' Var % = evolução de A para B; "novo" = sem base em A.':vm==='mat'?` Tendência compara o primeiro (${pdays[0]?dm(pdays[0]):''}) e o último dia (${pdays.length?dm(pdays[pdays.length-1]):''}) do Período A.`:'')+qfNote();
 }
 const fk=v=>Math.abs(v)>=1e6?num(v/1e6)+' mi':Math.abs(v)>=1e3?num(v/1e3)+' mil':num(v);
-function bars(title,vals,labels,color,days){const sel=$('dayf').value;
- const W=360,H=190,L=8,R=8,T=26,B=28,n=vals.length,mn=Math.min(0,...vals),mx=Math.max(0,...vals),rg=(mx-mn)||1,y=v=>T+(mx-v)/rg*(H-T-B),bw=(W-L-R)/n,st=Math.ceil(n/8);
+function bars(title,vals,labels,color,days,opt){
+ opt=opt||{};const sel=$('dayf').value,hasRef=opt.ref!=null,PF=opt.pct;
+ const W=360,H=190,L=8,R=8,T=26,B=28,n=vals.length,mn=Math.min(0,...vals,hasRef?opt.ref:0),mx=Math.max(0,...vals,hasRef?opt.ref:0),rg=(mx-mn)||1,y=v=>T+(mx-v)/rg*(H-T-B),bw=(W-L-R)/n,st=Math.ceil(n/8),fv=v=>PF?pct(Math.round(v*10)/10):fk(v);
  let g=`<text x="${L}" y="16" font-size="12" font-weight="700" fill="#18202a">${title}</text><line x1="${L}" x2="${W-R}" y1="${y(0)}" y2="${y(0)}" stroke="#d0d5dd"/>`;
- vals.forEach((v,i)=>{const x=L+i*bw+bw*.18,w=bw*.64,a=y(0),b=y(v);
-  g+=`<rect data-day="${days[i]}" x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" style="cursor:pointer"/><rect data-day="${days[i]}" x="${x}" y="${Math.min(a,b)}" width="${w}" height="${Math.max(1,Math.abs(b-a))}" fill="${color}" rx="2" opacity="${sel&&sel!==days[i]?.35:1}" style="cursor:pointer"><title>${labels[i]}: ${money(v)} (clique para filtrar o dia)</title></rect>`;
-  if(n<=8)g+=`<text x="${x+w/2}" y="${v>=0?b-4:b+11}" font-size="9" text-anchor="middle" fill="#475467">${fk(v)}</text>`;
+ vals.forEach((v,i)=>{const x=L+i*bw+bw*.18,w=bw*.64,a=y(0),b=y(v),fl=opt.colorFn?opt.colorFn(v):color;
+  g+=`<rect data-day="${days[i]}" x="${L+i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent" style="cursor:pointer"/><rect data-day="${days[i]}" x="${x}" y="${Math.min(a,b)}" width="${w}" height="${Math.max(1,Math.abs(b-a))}" fill="${fl}" rx="2" opacity="${sel&&sel!==days[i]?.35:1}" style="cursor:pointer"><title>${labels[i]}: ${PF?pct(v):money(v)} (clique para filtrar o dia)</title></rect>`;
+  if(n<=8)g+=`<text x="${x+w/2}" y="${v>=0?b-4:b+11}" font-size="9" text-anchor="middle" fill="#475467">${fv(v)}</text>`;
   if(i%st===0)g+=`<text x="${x+w/2}" y="${H-10}" font-size="10" text-anchor="middle" fill="#667085">${labels[i]}</text>`});
+ if(hasRef){const yr=y(opt.ref);g+=`<line x1="${L}" x2="${W-R}" y1="${yr}" y2="${yr}" stroke="#b54708" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${W-R}" y="${yr-4}" font-size="10" text-anchor="end" fill="#b54708" font-weight="700">Meta ${pct(opt.ref)}</text>`}
  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${g}</svg>`;
 }
 function renderChart(){
  const c=$('chartCard');if(mode()!==2||!files.length){c.style.display='none';return}
  const ds=alldays(),m=ds.map(d=>{const l=af().filter(f=>f.date===d).flatMap(f=>f.rows).filter(passRaw);return{rev:l.reduce((a,r)=>a+r.rev,0),pr:l.reduce((a,r)=>a+r.profit,0),lo:-l.filter(r=>r.cmvOff>0&&r.profitOff<0).reduce((a,r)=>a+r.profitOff,0)}}),lb=ds.map(dm);
- c.style.display='block';
- c.innerHTML=`<h3 style="margin-top:0">Evolução diária (${ds.length} dia(s) carregados)</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">`+bars('Faturamento (R$)',m.map(x=>x.rev),lb,'#2563eb',ds)+bars('Lucro total (R$)',m.map(x=>x.pr),lb,'#067647',ds)+bars('Perda em ofertas (R$)',m.map(x=>x.lo),lb,'#b42318',ds)+'</div><p class="note" style="margin-bottom:0">Clique em uma barra para filtrar a tabela por aquele dia; clique de novo para voltar ao acumulado.</p>';
+ const md=$('chartMode').value,meta=P('chartMeta'),mg=m.map(x=>x.rev?x.pr/x.rev*100:0);
+ c.style.display='block';$('chartCount').textContent=`(${ds.length} dia(s) carregados)`;
+ const mid=md==='margem'?bars('Margem ponderada (%)',mg,lb,'#067647',ds,{pct:true,ref:meta,colorFn:v=>v>=meta?'#067647':'#b42318'}):bars('Lucro total (R$)',m.map(x=>x.pr),lb,'#067647',ds);
+ let note='';
+ if(md==='margem'){const lst=a=>a.length?(a.length>12?a.slice(0,12).join(', ')+'…':a.join(', ')):'nenhum',up=ds.map((d,i)=>mg[i]>=meta?dm(d):null).filter(Boolean),dn=ds.map((d,i)=>mg[i]<meta?dm(d):null).filter(Boolean);
+  const bi=mg.indexOf(Math.max(...mg)),wi=mg.indexOf(Math.min(...mg)),tR=m.reduce((a,x)=>a+x.rev,0),tP=m.reduce((a,x)=>a+x.pr,0);
+  note=`<p class="note" style="margin:10px 0 0"><b>Meta de ${pct(meta)}:</b> ${up.length} de ${ds.length} dia(s) na meta ou acima (${lst(up)}); ${dn.length} abaixo (${lst(dn)}). Melhor dia: ${lb[bi]} (${pct(Math.round(mg[bi]*100)/100)}); pior: ${lb[wi]} (${pct(Math.round(mg[wi]*100)/100)}). Margem ponderada do período mostrado: ${pct(Math.round((tR?tP/tR*100:0)*100)/100)}. Usa o custo escolhido em "Custo usado".</p>`}
+ $('chartBody').innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">`+bars('Faturamento (R$)',m.map(x=>x.rev),lb,'#2563eb',ds)+mid+bars('Perda em ofertas (R$)',m.map(x=>x.lo),lb,'#b42318',ds)+'</div>'+note+'<p class="note" style="margin-bottom:0">Clique em uma barra para filtrar a tabela por aquele dia; clique de novo para voltar ao acumulado.</p>';
 }
 function buildDaily(){daily=new Map();af().forEach(f=>f.rows.forEach(x=>{const k=x.code+'|'+x.desc;let o=daily.get(k);if(!o){o={};daily.set(k,o)}const d=o[f.date]||(o[f.date]={qty:0,rev:0,profit:0,cmvOff:0,profitOff:0,cust:0});d.cust+=x.customers||0;d.qty+=x.qty;d.rev+=x.rev;d.profit+=x.profit;d.cmvOff+=x.cmvOff;d.profitOff+=x.profitOff}))}
 const tb=$('tipbox');let pinned=null;
@@ -525,6 +535,8 @@ fillStList();
 $('splitBtn').addEventListener('click',()=>{const d=alldays();if(d.length<2){alert('Carregue pelo menos 2 dias.');return}const h=Math.ceil(d.length/2);$('aFrom').value=d[0];$('aTo').value=d[h-1];$('bFrom').value=d[h];$('bTo').value=d[d.length-1];$('vmode').value='cmp';runAnalysis()});
 $('vmode').addEventListener('change',render);
 $('dayf').addEventListener('change',runAnalysis);
+['chartMode','chartMeta'].forEach(id=>$(id).addEventListener('change',()=>{try{localStorage.setItem('dgChartMode',$('chartMode').value);localStorage.setItem('dgChartMeta',$('chartMeta').value)}catch(e){}renderChart()}));
+try{const a=localStorage.getItem('dgChartMode'),b=localStorage.getItem('dgChartMeta');if(a)$('chartMode').value=a;if(b)$('chartMeta').value=b}catch(e){}
 $('chartCard').addEventListener('click',e=>{const r=e.target.closest('[data-day]');if(!r)return;const d=r.dataset.day;$('dayf').value=$('dayf').value===d?'':d;runAnalysis()});
 ['qfMode','qfDrop','qfMin','stkDias'].forEach(id=>$(id).addEventListener('change',render));
 document.querySelectorAll('[data-qf]').forEach(b=>b.addEventListener('click',()=>{qf=qf===b.dataset.qf?'':b.dataset.qf;document.querySelectorAll('[data-qf]').forEach(x=>x.classList.toggle('active',x.dataset.qf===qf));render()}));
